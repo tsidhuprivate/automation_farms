@@ -8,6 +8,17 @@ The project has a blank landing page: a single "🥕 automation farms" heading, 
 Helvetica with Arial as the fallback. There are no scripts yet. It is plain HTML,
 CSS and JavaScript, with no framework, dependencies or build step.
 
+## Planned tech stack
+
+The project will use the MERN stack, with Google Cloud. None of this is set up
+yet.
+
+- MongoDB: database
+- Express: backend web framework
+- React: frontend
+- Node.js: backend runtime
+- Google Cloud: cloud platform
+
 ## Structure
 
 ```
