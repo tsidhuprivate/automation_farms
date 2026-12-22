@@ -13,13 +13,16 @@ framework, dependencies or build step.
 ```
 automation_farms/
 ├── context.md
+├── index.html              redirects to the landing page
 └── landing_page/
-    ├── index.html   page content
-    ├── style.css    styles (placeholder)
-    └── script.js    scripts (placeholder)
+    ├── landing_page.html   page content
+    ├── style.css           styles (placeholder)
+    └── script.js           scripts (placeholder)
 ```
 
-To view the page, open `landing_page/index.html` in a browser.
+To view the page, open `index.html` in a browser. It redirects to
+`landing_page/landing_page.html` using a relative path, so it also works when the
+site is served from a subfolder.
 
 ## Conventions
 
