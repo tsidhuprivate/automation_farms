@@ -6,7 +6,8 @@ Read this first when working in this repository.
 
 The project has a blank landing page: a single "automation farms" heading with
 the spinning carrot logo to its left, set in Helvetica with Arial as the fallback.
-The logo is drawn with three.js, loaded from the jsDelivr CDN. It is plain HTML,
+A strip of dirt runs along the bottom of the window. The logo and the dirt are drawn
+with three.js, loaded from the jsDelivr CDN. It is plain HTML,
 CSS and JavaScript, with no framework or build step.
 
 ## Planned tech stack
@@ -28,7 +29,8 @@ automation_farms/
 ├── asset/                  images and other assets
 │   ├── bee-logo.js         spinning bee logo, not used on a page yet
 │   ├── book-logo.js        spinning book logo, not used on a page yet
-│   └── carrot-logo.js      spinning carrot logo
+│   ├── carrot-logo.js      spinning carrot logo
+│   └── ground.js           strip of dirt along the bottom of the page
 ├── index.html              redirects to the landing page
 └── landing_page/
     ├── landing_page.html   page content
