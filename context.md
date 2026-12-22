@@ -4,7 +4,7 @@ Read this first when working in this repository.
 
 ## Current state
 
-The project has a blank landing page: a single "automation farms" heading, set in
+The project has a blank landing page: a single "🥕 automation farms" heading, set in
 Helvetica with Arial as the fallback. There are no scripts yet. It is plain HTML,
 CSS and JavaScript, with no framework, dependencies or build step.
 
@@ -30,3 +30,5 @@ site is served from a subfolder.
   like `landing_page`. Do not use `landing-page` or `landingPage`.
 - Write the name in lower case everywhere, including headings and page titles:
   "automation farms".
+- The carrot emoji is part of the branding. On the site, put it to the left of the
+  name: "🥕 automation farms".
