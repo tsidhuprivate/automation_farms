@@ -4,9 +4,10 @@ Read this first when working in this repository.
 
 ## Current state
 
-The project has a blank landing page: a single "🥕 automation farms" heading, set in
-Helvetica with Arial as the fallback. There are no scripts yet. It is plain HTML,
-CSS and JavaScript, with no framework, dependencies or build step.
+The project has a blank landing page: a single "automation farms" heading with
+the spinning carrot logo to its left, set in Helvetica with Arial as the fallback.
+The logo is drawn with three.js, loaded from the jsDelivr CDN. It is plain HTML,
+CSS and JavaScript, with no framework or build step.
 
 ## Planned tech stack
 
@@ -25,6 +26,7 @@ yet.
 automation_farms/
 ├── README.md
 ├── asset/                  images and other assets
+│   └── logo.js             spinning carrot logo
 ├── index.html              redirects to the landing page
 └── landing_page/
     ├── landing_page.html   page content
@@ -42,5 +44,6 @@ site is served from a subfolder.
   like `landing_page`. Do not use `landing-page` or `landingPage`.
 - Write the name in lower case everywhere, including headings and page titles:
   "automation farms".
-- The carrot emoji is part of the branding. On the site, put it to the left of the
-  name: "🥕 automation farms".
+- The carrot is part of the branding. Put the logo (`asset/logo.js`) to the left of
+  the name. Where only text fits, such as page titles, use the emoji instead:
+  "🥕 automation farms".
