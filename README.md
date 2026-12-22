@@ -26,7 +26,7 @@ yet.
 automation_farms/
 ├── README.md
 ├── asset/                  images and other assets
-│   └── logo.js             spinning carrot logo
+│   └── carrot-logo.js      spinning carrot logo
 ├── index.html              redirects to the landing page
 └── landing_page/
     ├── landing_page.html   page content
@@ -42,8 +42,9 @@ site is served from a subfolder.
 
 - Name files and folders in snake_case: lowercase words joined by underscores,
   like `landing_page`. Do not use `landing-page` or `landingPage`.
+  The logo, `carrot-logo`, is an exception.
 - Write the name in lower case everywhere, including headings and page titles:
   "automation farms".
-- The carrot is part of the branding. Put the logo (`asset/logo.js`) to the left of
+- The carrot is part of the branding. Put the logo (`asset/carrot-logo.js`) to the left of
   the name. Where only text fits, such as page titles, use the emoji instead:
   "🥕 automation farms".
