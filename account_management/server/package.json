@@ -1,0 +1,17 @@
+{
+  "name": "account_management_server",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test --test-concurrency=1"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^9.13.6"
+  }
+}
