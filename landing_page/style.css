@@ -22,7 +22,8 @@ h1 {
 
 #ground {
   flex: none;
-  height: clamp(130px, 16vw, 240px);
+  height: 10vh;
+  height: 10svh;
   margin-top: auto;
   overflow: hidden;
   pointer-events: none;
