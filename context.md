@@ -5,7 +5,8 @@ Read this first when working in this repository.
 ## Current state
 
 The project has a blank landing page: a single "Automation Farms" heading, with
-no styling or scripts yet. It is plain HTML, CSS and JavaScript, with no
+no scripts yet. Text is set in Helvetica, with Arial as the fallback. It is plain
+HTML, CSS and JavaScript, with no
 framework, dependencies or build step.
 
 ## Structure
@@ -16,7 +17,7 @@ automation_farms/
 ├── index.html              redirects to the landing page
 └── landing_page/
     ├── landing_page.html   page content
-    ├── style.css           styles (placeholder)
+    ├── style.css           styles (Helvetica font)
     └── script.js           scripts (placeholder)
 ```
 
