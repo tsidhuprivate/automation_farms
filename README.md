@@ -23,7 +23,8 @@ yet.
 
 ```
 automation_farms/
-├── context.md
+├── README.md
+├── asset/                  images and other assets
 ├── index.html              redirects to the landing page
 └── landing_page/
     ├── landing_page.html   page content
