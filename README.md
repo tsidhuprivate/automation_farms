@@ -52,3 +52,6 @@ site is served from a subfolder.
 - The carrot is part of the branding. Put the logo (`asset/carrot-logo.js`) to the left of
   the name. Where only text fits, such as page titles, use the emoji instead:
   "🥕 automation farms".
+- Browsers keep old copies of files for up to 10 minutes. When you change a CSS or
+  JavaScript file that `landing_page.html` loads, raise the `?v=` number after every
+  file name on that page, so visitors never get a mix of old and new files.
