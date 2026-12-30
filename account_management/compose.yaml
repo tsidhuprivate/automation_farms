@@ -1,0 +1,23 @@
+# Runs the whole system on your own computer: docker compose up --build
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      MONGODB_URI: mongodb://database:27017
+      SECURE_COOKIES: "false"
+      TRUST_PROXY: "0"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      SMTP_URL: smtp://mail:1025
+      MAIL_FROM: automation farms <hello@example.com>
+    depends_on: [database, mail]
+  database:
+    image: mongo:8.0
+    volumes: [database:/data/db]
+  # Catches emails instead of sending them. Read them at http://localhost:8025
+  mail:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:8025:8025"]
+volumes:
+  database:
