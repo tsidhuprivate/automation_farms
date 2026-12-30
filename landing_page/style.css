@@ -32,47 +32,26 @@ main {
   justify-content: center;
   box-sizing: border-box;
   height: var(--tile);
-  position: relative;
-  border: 2px solid #e4e4e4;
+  border: var(--outline);
   border-radius: 22%;
   background: white;
   color: black;
   font-size: calc(var(--tile) * 0.12);
   text-decoration: none;
-  transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1), box-shadow 0.3s;
+  transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1), box-shadow 0.3s, border-color 0.12s;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tile .logo { height: 3.8em; margin-bottom: 0.3em; }
-.tile .name { font-weight: bold; line-height: 1.2; }
-.tile .subname { font-size: 0.72em; line-height: 1.3; }
+.tile .name { font-weight: bold; line-height: 1.1; }
+.tile .subname { font-size: 0.72em; line-height: 1.1; }
 
 .tile:hover { transform: translateY(-6px); box-shadow: 0 10px 24px rgb(0 0 0 / 0.14); }
 .tile:active { transform: scale(0.95); box-shadow: none; }
 .tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-/* When a tile is clicked, a border in its accent color draws itself around the edge.
-   script.js opens the page once the border is complete. */
-@property --drawn {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-.tile::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  padding: 5px;
-  border-radius: inherit;
-  background: conic-gradient(var(--accent) var(--drawn), transparent 0);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-.tile.opening::after {
-  --drawn: 360deg;
-  animation: draw-border 0.45s ease-in-out;
-}
-@keyframes draw-border { from { --drawn: 0deg; } }
+/* The whole border turns the accent color when a tile is clicked. script.js opens the page just after. */
+.tile:active, .tile.opening { border-color: var(--accent); }
 
 /* The landing page is to the left of the other pages, so it slides in from the left.
    After a swipe the page has already moved away, so it only fades. */
