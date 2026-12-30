@@ -76,7 +76,7 @@ header:has(#scroll-logo, #book-logo) .subname { padding-left: calc(var(--name-si
   padding: 0;
   border: 2px solid black;
   border-radius: 50%;
-  background: none;
+  background: url(blank-avatar.png) center / cover;   /* a picture of blank-avatar.html */
   cursor: pointer;
 }
 

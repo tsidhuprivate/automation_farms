@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Low-poly mannequin avatar</title>
+<style>body { margin: 0; min-height: 100vh; display: grid; place-items: center; }</style>
+</head>
+<body>
+
+<!-- The blank avatar: a still, circular portrait of the mannequin's face.
+     The account circle shows blank-avatar.png, a picture of this page, so after a
+     change here, save a new picture. See README.md. -->
+<div id="blank-avatar" role="img" aria-label="Blank avatar"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const LOGO = {
+  portrait: true,        // true = the face in a circle, false = the whole mannequin
+  zoom: { center: 3.68, half: 0.39 },   // the portrait's middle, and how far it reaches up and down
+  turn: -0.5,            // which way it faces, radians. 0 = straight ahead
+  build: 0.76,           // body width. 0.65 = very thin, 1 = stocky
+  sides: 8,              // facets around the body. 5 = very blocky, 12 = rounder
+  rough: 0.05,           // how uneven the facets are, 0 = perfectly regular
+  spinSpeed: 0,          // radians per second, 0 = still, negative = other way
+  tilt: 0.04,            // lean, radians
+  gloss: 0.3,            // how strongly facets catch the light, 0 = matte
+  stand: true,           // round base under the feet
+  body: { base: '#a9adb3', shade: '#50545c', light: '#d9dce0' },
+  base: { base: '#7d8188', shade: '#3b3e45', light: '#a9adb4' },
+};
+
+const holder = document.getElementById('blank-avatar');
+holder.style.cssText = LOGO.portrait
+  ? 'width:256px;aspect-ratio:1;border-radius:50%;overflow:hidden'
+  : 'width:220px;aspect-ratio:1/2';
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+renderer.setClearColor(0x000000, 0);     // see-through background
+renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
+holder.append(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
+camera.position.set(0, 1.6, 8);
+camera.lookAt(0, 0, 0);
+
+// One flat colour per facet. The lights stay put, so facets flash as the mannequin turns.
+const material = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  uniforms: { uGloss: { value: LOGO.gloss } },
+  vertexShader: /* glsl */`
+    attribute vec3 base, shade, light;
+    varying vec3 vN, vBase, vShade, vLight;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vN = normalMatrix * normal;
+      vBase = base; vShade = shade; vLight = light;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform float uGloss;
+    varying vec3 vN, vBase, vShade, vLight;
+    void main() {
+      vec3 n = normalize(vN), v = vec3(0.0, 0.0, 1.0), l = normalize(vec3(-0.5, 0.65, 0.7));
+      if (dot(n, v) < 0.0) n = -n;
+      float d = dot(n, l) * 0.5 + 0.5;
+      vec3 c = mix(vShade, vBase, smoothstep(0.15, 0.68, d));
+      c = mix(c, vLight, smoothstep(0.68, 1.0, d) * 0.85);
+      c += vLight * pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.2;
+      c = mix(c, vec3(1.0), pow(max(dot(n, normalize(l + v)), 0.0), 24.0) * uGloss);
+      gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }`,
+});
+
+let seed = 5;
+const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const jitter = (amount) => (random() - 0.5) * 2 * amount;
+
+// Joins a grid of points (rows of [x, y, z]) with flat triangles
+function sheet(rows, palette) {
+  const position = [];
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < rows[i].length - 1; j++) {
+    const a = rows[i][j], b = rows[i][j + 1], c = rows[i + 1][j + 1], d = rows[i + 1][j];
+    position.push(...((i + j) % 2 ? [a, b, c, a, c, d] : [a, b, d, b, c, d]).flat());
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geometry.computeVertexNormals();
+  for (const tone of ['base', 'shade', 'light']) {
+    const rgb = new THREE.Color(palette[tone]).toArray();
+    geometry.setAttribute(tone, new THREE.Float32BufferAttribute(position.map((_, i) => rgb[i % 3]), 3));
+  }
+  return new THREE.Mesh(geometry, material);
+}
+
+// Oval rings joined with facets. Each entry: [x, y, z, width radius, depth radius].
+// Rings lie flat for the body and limbs, or upright (along z) for the feet.
+function tube(rings, palette, { sides = LOGO.sides, along = 'y', bump = LOGO.rough, build = LOGO.build } = {}) {
+  return sheet(rings.map(([x, y, z, a, b]) => {
+    const ring = Array.from({ length: sides }, (_, i) => {
+      const t = ((i + 0.5) / sides) * Math.PI * 2, lump = 1 + jitter(bump);
+      const u = Math.sin(t) * a * lump * build, v = Math.cos(t) * b * lump * (along === 'y' ? build : 1);
+      return along === 'y' ? [x * build + u, y, z + v] : [x + u, y + v, z];
+    });
+    return [...ring, ring[0]];
+  }), palette);
+}
+
+const { body } = LOGO;
+const model = new THREE.Group();
+
+// Blank, egg-shaped head and neck
+model.add(tube([
+  [0, 3.43, 0.03, 0, 0], [0, 3.44, 0.03, 0.1, 0.12], [0, 3.54, 0.03, 0.155, 0.185], [0, 3.71, 0.02, 0.2, 0.24],
+  [0, 3.86, 0, 0.195, 0.235], [0, 3.97, -0.02, 0.13, 0.16], [0, 4.01, -0.02, 0, 0],
+], body, { build: 1 }));
+model.add(tube([[0, 3.17, -0.02, 0.17, 0.14], [0, 3.34, 0, 0.105, 0.105], [0, 3.53, 0.02, 0.1, 0.105]], body, { sides: 7 }));
+
+// Torso
+model.add(tube([
+  [0, 3.35, -0.02, 0, 0], [0, 3.342, -0.02, 0.11, 0.1], [0, 3.294, -0.02, 0.34, 0.16], [0, 3.198, -0.01, 0.52, 0.21], [0, 3.015, 0.01, 0.48, 0.265],
+  [0, 2.824, 0.01, 0.41, 0.25], [0, 2.617, 0, 0.35, 0.215], [0, 2.442, 0, 0.4, 0.25], [0, 2.315, -0.01, 0.445, 0.285],
+  [0, 2.203, -0.01, 0.445, 0.285], [0, 2.132, -0.01, 0.42, 0.26], [0, 2.1, 0, 0, 0],
+], body, { sides: LOGO.sides + 2 }));
+
+for (const s of [-1, 1]) {
+  // Arm, relaxed and slightly bent, ending in a simple mitten hand
+  model.add(tube([
+    [s * 0.42, 3.28, -0.01, 0, 0], [s * 0.47, 3.253, -0.01, 0.12, 0.12], [s * 0.55, 3.127, -0.01, 0.15, 0.165], [s * 0.605, 2.866, -0.02, 0.125, 0.14],
+    [s * 0.665, 2.578, -0.03, 0.105, 0.115], [s * 0.695, 2.452, -0.01, 0.115, 0.12], [s * 0.74, 2.218, 0.05, 0.09, 0.095],
+    [s * 0.77, 2.038, 0.1, 0.065, 0.075], [s * 0.795, 1.93, 0.13, 0.07, 0.11], [s * 0.795, 1.777, 0.16, 0.06, 0.1],
+    [s * 0.785, 1.66, 0.18, 0.04, 0.06], [s * 0.78, 1.633, 0.18, 0, 0],
+  ], body, { sides: 7 }));
+  model.add(tube([                          // thumb
+    [s * 0.77, 1.984, 0.19, 0, 0], [s * 0.765, 1.948, 0.21, 0.04, 0.045], [s * 0.75, 1.84, 0.27, 0.034, 0.038], [s * 0.745, 1.786, 0.28, 0, 0],
+  ], body, { sides: 5 }));
+  // Leg
+  model.add(tube([
+    [s * 0.2, 2.338, 0, 0.15, 0.17], [s * 0.21, 1.988, 0, 0.185, 0.215], [s * 0.235, 1.587, 0.01, 0.17, 0.19], [s * 0.24, 1.237, 0.02, 0.13, 0.145],
+    [s * 0.24, 1.061, 0.01, 0.125, 0.135], [s * 0.245, 0.811, -0.03, 0.13, 0.15], [s * 0.25, 0.435, -0.03, 0.085, 0.095], [s * 0.25, 0.16, -0.03, 0.08, 0.09],
+  ], body));
+  // Foot, turned slightly outward
+  const foot = tube([
+    [0, 0.14, -0.15, 0, 0], [0, 0.14, -0.14, 0.07, 0.075], [0, 0.16, 0, 0.1, 0.1], [0, 0.135, 0.17, 0.115, 0.075],
+    [0, 0.115, 0.32, 0.1, 0.055], [0, 0.105, 0.39, 0.05, 0.035], [0, 0.105, 0.4, 0, 0],
+  ], body, { sides: 7, along: 'z' });
+  foot.position.set(s * 0.25 * LOGO.build, 0, -0.02);
+  foot.rotation.y = s * 0.2;
+  model.add(foot);
+}
+
+if (LOGO.stand) model.add(tube([
+  [0, 0.08, 0.05, 0, 0], [0, 0.08, 0.05, 0.62, 0.62], [0, 0.03, 0.05, 0.7, 0.7], [0, -0.06, 0.05, 0.7, 0.7], [0, -0.06, 0.05, 0, 0],
+], LOGO.base, { sides: 12, bump: LOGO.rough * 0.3, build: 0.85 }));
+
+model.position.y = -1.98;
+const leaning = new THREE.Group();
+leaning.add(model);
+leaning.rotation.z = -LOGO.tilt;
+const mannequin = new THREE.Group();       // the turntable
+mannequin.add(leaning);
+mannequin.rotation.y = LOGO.turn;
+scene.add(mannequin);
+
+// Where the middle of the portrait lands in the camera's view
+scene.updateMatrixWorld(true);
+camera.updateMatrixWorld(true);
+const face = model.localToWorld(new THREE.Vector3(0, LOGO.zoom.center, 0)).applyMatrix4(camera.matrixWorldInverse);
+
+function draw() { renderer.render(scene, camera); }
+
+new ResizeObserver(() => {
+  const w = holder.clientWidth, h = holder.clientHeight;
+  if (!w || !h) return;
+  const halfH = LOGO.portrait ? LOGO.zoom.half : Math.max(2.25, 1.0 * h / w), halfW = halfH * w / h;
+  const { x, y } = LOGO.portrait ? face : { x: 0, y: 0 };
+  Object.assign(camera, { left: x - halfW, right: x + halfW, top: y + halfH, bottom: y - halfH });
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 3));
+  renderer.setSize(w, h, false);
+  draw();
+}).observe(holder);
+
+// Moves only if it has a spin speed and is on screen, and stays still for people who prefer less motion
+if (LOGO.spinSpeed && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let last = 0;
+  const tick = (now) => {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    mannequin.rotation.y += LOGO.spinSpeed * dt;
+    draw();
+  };
+  new IntersectionObserver(([entry]) => renderer.setAnimationLoop(entry.isIntersecting ? tick : null)).observe(holder);
+}
+</script>
+
+</body>
+</html>
