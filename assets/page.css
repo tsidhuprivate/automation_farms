@@ -20,7 +20,8 @@ body {
 }
 
 /* One row: the name in the middle and the account circle on the right, with equal
-   space on both sides so the name stays centered. The subname goes underneath. */
+   space on both sides so the name stays centered. The subname goes underneath,
+   centered on the name. */
 header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -54,7 +55,10 @@ header .subname {
   color: var(--accent);
   font-size: calc(var(--name-size) * 0.56);
   text-align: center;
+  /* Skips the logo and the gap after it, so the subname is centered on the name alone */
+  padding-left: calc(var(--name-size) * 2.25);
 }
+header:has(#scroll-logo, #book-logo) .subname { padding-left: calc(var(--name-size) * 1.75); }   /* narrower logos */
 
 .logo {
   flex: none;
