@@ -20,33 +20,22 @@ html { overscroll-behavior-x: none; }        /* a trackpad swipe must not trigge
   margin-bottom: -5svh;
   overflow: hidden;
   overflow: clip;
-  perspective: 1400px;
   touch-action: pan-y pinch-zoom;
 }
 
 .sheet {
   position: relative;
   background: white;
-  transform-origin: 50% 100%;
 }
 
-/* The landing page header, waiting underneath */
-.beneath {
+/* The landing page header, waiting to the left */
+.home {
   position: absolute;
   inset: 0 0 auto;
+  transform: translateX(-100%);
 }
 
-.carrot-slot {
-  position: relative;
-  aspect-ratio: 3 / 4;
-}
-.carrot-slot #carrot-logo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-}
-
+.swiping .sheet .logo { view-transition-name: none !important; }   /* leaves with its page */
 .swiping .stage { cursor: grabbing; }
-.swiping .sheet { will-change: transform; }
+.swiping .sheet { box-shadow: 0 0 32px rgb(0 0 0 / 0.16); will-change: transform; }
 .swiping, .swiping * { user-select: none; -webkit-user-select: none; }
