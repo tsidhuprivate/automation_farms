@@ -7,11 +7,25 @@ body {
   font-family: Helvetica, Arial, sans-serif;
 }
 
+/* One row: the name in the middle and the account circle on the right, with equal
+   space on both sides so the name stays centered. */
+header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 16px;
+}
+
+/* The font shrinks on phones so the whole row fits. 128px is the space the circle
+   needs, mirrored on the left. The carrot and name are about 10.4em wide. */
 h1 {
+  grid-column: 2;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.25em;
+  margin: 0;
+  font-size: min(2em, calc((100vw - 128px) / 10.4));
+  white-space: nowrap;
 }
 
 #carrot-logo {
@@ -21,9 +35,8 @@ h1 {
 }
 
 #account-button {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+  grid-column: 3;
+  justify-self: end;
   width: 40px;
   height: 40px;
   padding: 0;
@@ -31,13 +44,6 @@ h1 {
   border-radius: 50%;
   background: none;
   cursor: pointer;
-}
-
-/* On narrow screens the title moves down so the account circle does not cover it */
-@media (max-width: 480px) {
-  h1 {
-    margin-top: 64px;
-  }
 }
 
 #ground {
