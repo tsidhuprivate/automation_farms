@@ -4,7 +4,7 @@ import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(
 
 const LOGO = {
   rough: 0.03,           // how uneven the facets are, 0 = perfectly flat panels
-  spinSpeed: 1.2,        // radians per second, negative = other way
+  spinSpeed: 0.25,       // radians per second, negative = other way
   tilt: 0.07,            // lean, radians
   gloss: 0.3,            // how strongly facets catch the light, 0 = matte
   keyboard: true,        // show the keyboard

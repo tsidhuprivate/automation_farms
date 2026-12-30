@@ -5,7 +5,7 @@ import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(
 const LOGO = {
   sides: 8,              // facets around the body. 5 = very blocky, 14 = rounder
   rough: 0.04,           // how uneven the facets are, 0 = perfectly regular
-  spinSpeed: 1.2,        // radians per second, negative = other way
+  spinSpeed: 0.5,        // radians per second, negative = other way
   flapSpeed: 9,          // wing speed, 0 = still
   flapSize: 0.22,        // how far the wings swing, radians
   tilt: 0.16,            // nose up, radians
