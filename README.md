@@ -11,10 +11,14 @@ nothing yet. A strip of dirt runs along the bottom of the window. The logo and t
 with three.js, loaded from the jsDelivr CDN. It is plain HTML,
 CSS and JavaScript, with no framework or build step.
 
-## Planned tech stack
+`account_management` is a separate app where people create an account and sign in, with
+a password or with Google. It uses the tech stack below and is not online yet. GitHub
+Pages cannot run it, so it deploys to Google Cloud Run. See
+`account_management/README.md`.
 
-The project will use the MERN stack, with Google Cloud. None of this is set up
-yet.
+## Tech stack
+
+The project uses the MERN stack, with Google Cloud. The landing page does not use it.
 
 - MongoDB: database, hosted on MongoDB Atlas
 - Express: backend web framework
@@ -27,7 +31,10 @@ yet.
 ```
 automation_farms/
 ├── README.md
-├── account_management/     user accounts, empty until the design is agreed
+├── account_management/     accounts and sign-in
+│   ├── client/             React pages
+│   ├── server/             Express API and its tests
+│   └── deploy.sh           deploys to Google Cloud Run
 ├── asset/                  images and other assets
 │   ├── bee-logo.js         spinning bee logo, not used on a page yet
 │   ├── book-logo.js        spinning book logo, not used on a page yet
