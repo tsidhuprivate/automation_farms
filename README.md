@@ -35,7 +35,7 @@ automation_farms/
 │   ├── client/             React pages
 │   ├── server/             Express API and its tests
 │   └── deploy.sh           deploys to Google Cloud Run
-├── asset/                  images and other assets
+├── assets/                 images and other assets
 │   ├── bee-logo.js         spinning bee logo, not used on a page yet
 │   ├── book-logo.js        spinning book logo, not used on a page yet
 │   ├── carrot-logo.js      spinning carrot logo
@@ -61,6 +61,6 @@ site is served from a subfolder.
   `computer-logo`, are exceptions.
 - Write the name in lower case everywhere, including headings and page titles:
   "automation farms".
-- The carrot is part of the branding. Put the logo (`asset/carrot-logo.js`) to the left of
+- The carrot is part of the branding. Put the logo (`assets/carrot-logo.js`) to the left of
   the name. Where only text fits, such as page titles, use the emoji instead:
   "🥕 automation farms".
