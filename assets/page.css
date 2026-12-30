@@ -4,6 +4,12 @@
   @view-transition { navigation: auto; }
 }
 
+/* Accent colors, listed in README.md */
+.hivemind { --accent: #dc9c00; }
+.cipher { --accent: #2b9a43; }
+.scroll { --accent: #2f6fe4; }
+.codex { --accent: #dc3329; }
+
 body {
   display: flex;
   flex-direction: column;
@@ -45,6 +51,7 @@ h1 {
 header .subname {
   grid-column: 2;
   margin: 0;
+  color: var(--accent);
   font-size: calc(var(--name-size) * 0.56);
   text-align: center;
 }

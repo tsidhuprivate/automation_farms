@@ -1,6 +1,7 @@
-// Swipe or drag left to go back to the landing page. Works with a finger, a mouse and
-// a trackpad. The page tips away to the left with the drag, while the carrot leaps out
-// of the ground on the right and lands beside the name.
+// Swipe or drag from left to right to go back to the landing page. Works with a finger, a mouse and
+// a trackpad. The landing page is on the left, so this page tips away to the
+// right with the drag, while the carrot leaps out of the ground on the left and lands
+// beside the name.
 // Load this before carrot-logo.js, because it adds the element the carrot draws into.
 (() => {
 
@@ -34,7 +35,7 @@ const carrot = document.getElementById('carrot-logo');
 // Drawn at its largest size and scaled down, so it stays sharp all the way
 carrot.style.width = `${SWIPE.carrotSize * 100}%`;
 
-let x = 0;               // how far the page has moved left, in pixels
+let x = 0;               // how far the page has moved right, in pixels
 let speed = 0;           // pixels per millisecond
 let leaving = false;
 let frame = 0;
@@ -44,18 +45,18 @@ function draw() {
   root.style.setProperty('--swipe', p.toFixed(4));     // each page's style.css moves its logo with this
   root.classList.toggle('swiping', x > 0);
 
-  sheet.style.transform = x === 0 ? '' : still ? `translateX(${-x}px)`
-    : `translateX(${-x * 1.15}px) rotateY(${-SWIPE.turn * p}deg) rotate(${-SWIPE.lean * p}deg) scale(${1 - 0.12 * p})`;
+  sheet.style.transform = x === 0 ? '' : still ? `translateX(${x}px)`
+    : `translateX(${x * 1.15}px) rotateY(${SWIPE.turn * p}deg) rotate(${SWIPE.lean * p}deg) scale(${1 - 0.12 * p})`;
   sheet.style.borderRadius = `${Math.min(p * 8, 1) * 28}px`;
   sheet.style.boxShadow = x === 0 ? '' : `0 12px 48px rgb(0 0 0 / ${Math.min(p * 4, 1) * 0.25})`;
 
-  // The carrot's path: from the ground at the right edge, up in an arc, to the header
+  // The carrot's path: from the ground at the left edge, up in an arc, to the header
   const left = 1 - p, big = still ? 1 : 1 + (SWIPE.carrotSize - 1) * left;
-  const fromX = width - slot.offsetLeft + slot.offsetWidth * SWIPE.carrotSize;
+  const fromX = -slot.offsetLeft - slot.offsetWidth * 2;
   const fromY = still ? 0 : stage.clientHeight - slot.offsetTop - slot.offsetHeight;
   const arc = still ? 0 : Math.sin(Math.PI * p) * stage.clientHeight * 0.12;
-  carrot.style.transform = `translate(${fromX * left ** 1.6}px, ${fromY * left ** 1.6 - arc * left}px)
-    rotate(${still ? 0 : SWIPE.carrotSpin * left}deg) scale(${big / SWIPE.carrotSize})`;
+  carrot.style.transform = `translate(${fromX * left ** 2}px, ${fromY * left ** 1.6 - arc * left}px)
+    rotate(${still ? 0 : -SWIPE.carrotSpin * left}deg) scale(${big / SWIPE.carrotSize})`;
 }
 
 // Springs the page to where it should end up, keeping the speed of the swipe
@@ -103,14 +104,14 @@ addEventListener('pointermove', (e) => {
   if (!press.dragging) {
     const dx = e.clientX - press.x, dy = e.clientY - press.y;
     if (Math.hypot(dx, dy) < 8) return;
-    if (Math.abs(dx) < Math.abs(dy) || (dx > 0 && x === 0)) { press = null; return; }   // a scroll, or the wrong way
+    if (Math.abs(dx) < Math.abs(dy) || (dx < 0 && x === 0)) { press = null; return; }   // a scroll, or the wrong way
     cancelAnimationFrame(frame);
     Object.assign(press, { dragging: true, x: e.clientX, from: x });
     speed = 0;
     getSelection()?.removeAllRanges();
     root.setPointerCapture(e.pointerId);
   }
-  moveTo(press.from + press.x - e.clientX, e.timeStamp - press.time);
+  moveTo(press.from + e.clientX - press.x, e.timeStamp - press.time);
   press.time = e.timeStamp;
 });
 function lift(e) {
@@ -138,7 +139,7 @@ addEventListener('wheel', (e) => {
   cancelAnimationFrame(frame);
   const elapsed = e.timeStamp - wheelTime;
   wheelTime = e.timeStamp;
-  moveTo(x + e.deltaX, elapsed < 100 ? elapsed : 0);
+  moveTo(x - e.deltaX, elapsed < 100 ? elapsed : 0);
   clearTimeout(wheelEnd);
   if (x > stage.clientWidth * SWIPE.distance) settle(true);
   else wheelEnd = setTimeout(() => { speed = 0; release(); }, 120);

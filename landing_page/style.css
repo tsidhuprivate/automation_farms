@@ -32,7 +32,10 @@ main {
   justify-content: center;
   box-sizing: border-box;
   height: var(--tile);
+  position: relative;
+  border: 2px solid #e4e4e4;
   border-radius: 22%;
+  background: white;
   color: black;
   font-size: calc(var(--tile) * 0.12);
   text-decoration: none;
@@ -44,25 +47,55 @@ main {
 .tile .name { font-weight: bold; line-height: 1.2; }
 .tile .subname { font-size: 0.72em; line-height: 1.3; }
 
-.hivemind { background: #fff3cc; }
-.cipher { background: #e6edef; }
-.scroll { background: #fbe9d7; }
-.codex { background: #e3ebff; }
-
 .tile:hover { transform: translateY(-6px); box-shadow: 0 10px 24px rgb(0 0 0 / 0.14); }
 .tile:active { transform: scale(0.95); box-shadow: none; }
-.tile:focus-visible { outline: 3px solid black; outline-offset: 3px; }
+.tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-/* After a swipe home, the tiles tumble in from the right, one after another */
+/* When a tile is clicked, a border in its accent color draws itself around the edge.
+   script.js opens the page once the border is complete. */
+@property --drawn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  padding: 5px;
+  border-radius: inherit;
+  background: conic-gradient(var(--accent) var(--drawn), transparent 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.tile.opening::after {
+  --drawn: 360deg;
+  animation: draw-border 0.45s ease-in-out;
+}
+@keyframes draw-border { from { --drawn: 0deg; } }
+
+/* The landing page is to the left of the other pages, so it slides in from the left.
+   After a swipe the page has already moved away, so it only fades. */
+:root:not(.swiped-home)::view-transition-old(root),
+:root:not(.swiped-home)::view-transition-new(root) {
+  animation: 0.45s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+  mix-blend-mode: normal;
+}
+:root:not(.swiped-home)::view-transition-old(root) { animation-name: leave-right; }
+:root:not(.swiped-home)::view-transition-new(root) { animation-name: enter-left; }
+@keyframes leave-right { to { transform: translateX(100%); } }
+@keyframes enter-left { from { transform: translateX(-100%); } }
+
+/* After a swipe home, the tiles tumble in from the left, one after another */
 @media (prefers-reduced-motion: no-preference) {
   .swiped-home main { overflow: clip; overflow-clip-margin: 40px; }
   .swiped-home .tile { animation: tumble-in 0.75s cubic-bezier(0.2, 1.25, 0.4, 1) backwards; }
   .swiped-home .tile .logo { view-transition-name: none; }
-  .tile:nth-child(2) { animation-delay: 0.07s; }
-  .tile:nth-child(3) { animation-delay: 0.14s; }
-  .tile:nth-child(4) { animation-delay: 0.21s; }
+  .tile:nth-child(3) { animation-delay: 0.07s; }
+  .tile:nth-child(2) { animation-delay: 0.14s; }
+  .tile:nth-child(1) { animation-delay: 0.21s; }
 }
 
 @keyframes tumble-in {
-  from { transform: translateX(100vw) rotate(50deg) scale(0.6); }
+  from { transform: translateX(-100vw) rotate(-50deg) scale(0.6); }
 }

@@ -8,11 +8,11 @@ The landing page has an "automation farms" heading with the spinning carrot logo
 left, set in Helvetica with Arial as the fallback. In the center, four rounded square
 tiles link to four pages: hivemind (productivity), cipher (code), scroll (documents) and
 codex (play). Each page has its own logo and name in the same heading format, with a
-smaller grey subname underneath, and is otherwise empty. `assets/README.md` lists which
-logo belongs to which page.
+smaller subname in its accent color underneath, and is otherwise empty.
+`assets/README.md` lists each page's logo and accent color, and each page has its own README.
 
-Swiping or dragging left on any of the four pages returns to the landing page, with an
-animation. There is deliberately no text that explains this.
+The landing page sits to the left of the four pages: swiping or dragging from left to
+right on any of them returns to it, with an animation. There is deliberately no text that explains this.
 
 An empty circle in the top right corner will open account management, but does
 nothing yet. A strip of dirt runs along the bottom of the window. The logos and the dirt
@@ -49,7 +49,7 @@ automation_farms/
 │   ├── landing_page.html   page content
 │   ├── style.css           the tiles
 │   └── script.js           plays the tiles' entrance after a swipe home
-├── hivemind-productivity/  bee page. Each of these four has an html, css and js file
+├── hivemind-productivity/  bee page. Each of these four has an html, css and js file and a README
 ├── cipher-code/            computer page
 ├── scroll-documents/       scroll page
 └── codex-play/             book page

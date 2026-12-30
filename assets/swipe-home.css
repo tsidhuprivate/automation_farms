@@ -1,4 +1,14 @@
 /* Layers for the swipe back to the landing page. See swipe-home.js. */
+/* The landing page is on the left, so opening one of these pages slides it in from the right */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation: 0.45s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { animation-name: leave-left; }
+::view-transition-new(root) { animation-name: enter-right; }
+@keyframes leave-left { to { transform: translateX(-100%); } }
+@keyframes enter-right { from { transform: translateX(100%); } }
+
 html { overscroll-behavior-x: none; }        /* a trackpad swipe must not trigger browser history */
 
 /* Reaches a little behind the ground, so the page slides away behind the dirt */
