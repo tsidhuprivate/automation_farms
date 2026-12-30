@@ -7,8 +7,9 @@
 
 const HOME = '../landing_page/landing_page.html';
 const SWIPE = {
-  distance: 0.28,        // how much of the page width counts as a swipe
-  flick: 0.5,            // or this speed, in pixels per millisecond
+  distance: 0.14,        // how much of the page width counts as a swipe
+  steepness: 2,          // how diagonal a swipe can be: 2 = up to twice as far up or down as across
+  flick: 0.3,            // or this speed, in pixels per millisecond
   lean: 7,               // how far the page tips over, degrees
   turn: 28,              // how far the page turns away, degrees
   carrotSize: 3.2,       // carrot size as it leaves the ground, 1 = its size in the header
@@ -84,7 +85,7 @@ function settle(go) {
   };
   frame = requestAnimationFrame(step);
 }
-const release = () => settle(x > stage.clientWidth * SWIPE.distance || (speed > SWIPE.flick && x > 24));
+const release = () => settle(x > stage.clientWidth * SWIPE.distance || (speed > SWIPE.flick && x > 12));
 
 function moveTo(next, elapsed) {
   next = Math.min(Math.max(next, 0), stage.clientWidth);
@@ -104,7 +105,7 @@ addEventListener('pointermove', (e) => {
   if (!press.dragging) {
     const dx = e.clientX - press.x, dy = e.clientY - press.y;
     if (Math.hypot(dx, dy) < 8) return;
-    if (Math.abs(dx) < Math.abs(dy) || (dx < 0 && x === 0)) { press = null; return; }   // a scroll, or the wrong way
+    if (Math.abs(dy) > Math.abs(dx) * SWIPE.steepness || (dx < 0 && x === 0)) { press = null; return; }   // a scroll, or the wrong way
     cancelAnimationFrame(frame);
     Object.assign(press, { dragging: true, x: e.clientX, from: x });
     speed = 0;
@@ -126,6 +127,8 @@ function lift(e) {
   addEventListener('click', block, { capture: true, once: true });
   setTimeout(() => removeEventListener('click', block, true), 0);
 }
+// Stops the browser from taking over a diagonal swipe to scroll the page
+addEventListener('touchmove', (e) => { if (press?.dragging && e.cancelable) e.preventDefault(); }, { passive: false });
 addEventListener('pointerup', lift);
 addEventListener('pointercancel', lift);
 addEventListener('dragstart', (e) => e.preventDefault());
@@ -133,7 +136,7 @@ addEventListener('dragstart', (e) => e.preventDefault());
 // Two fingers on a trackpad
 let wheelEnd = 0, wheelTime = 0;
 addEventListener('wheel', (e) => {
-  if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX) * SWIPE.steepness) return;
   e.preventDefault();
   if (leaving || press) return;
   cancelAnimationFrame(frame);
