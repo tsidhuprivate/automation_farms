@@ -67,16 +67,16 @@ main {
 @keyframes leave-right { to { transform: translateX(100%); } }
 @keyframes enter-left { from { transform: translateX(-100%); } }
 
-/* After a swipe home, the tiles tumble in from the left, one after another */
+/* After a swipe home, the tiles slide in from the left, one after another */
 @media (prefers-reduced-motion: no-preference) {
   .swiped-home main { overflow: clip; overflow-clip-margin: 40px; }
-  .swiped-home .tile { animation: tumble-in 0.75s cubic-bezier(0.2, 1.25, 0.4, 1) backwards; }
-  .swiped-home .tile .logo { view-transition-name: none; }
+  .swiped-home .tile { animation: slide-in 0.75s cubic-bezier(0.2, 1.25, 0.4, 1) backwards; }
+  .swiped-home .tile .logo { view-transition-name: none !important; }   /* stays in its tile */
   .tile:nth-child(3) { animation-delay: 0.07s; }
   .tile:nth-child(2) { animation-delay: 0.14s; }
   .tile:nth-child(1) { animation-delay: 0.21s; }
 }
 
-@keyframes tumble-in {
-  from { transform: translateX(-100vw) rotate(-50deg) scale(0.6); }
+@keyframes slide-in {
+  from { transform: translateX(-100vw); }
 }

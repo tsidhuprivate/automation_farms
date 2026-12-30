@@ -1,39 +1,29 @@
-// Swipe or drag from left to right to go back to the landing page. Works with a finger, a mouse and
-// a trackpad. The landing page is on the left, so this page tips away to the
-// right with the drag, while the carrot leaps out of the ground on the left and lands
-// beside the name.
+// Swipe or drag from left to right to go back to the landing page. Works with a finger,
+// a mouse and a trackpad. The landing page is on the left, so its header slides in from
+// there and pushes this page out to the right. Everything moves only sideways.
 // Load this before carrot-logo.js, because it adds the element the carrot draws into.
 (() => {
 
 const HOME = '../landing_page/landing_page.html';
 const SWIPE = {
-  distance: 0.28,        // how much of the page width counts as a swipe
-  flick: 0.5,            // or this speed, in pixels per millisecond
-  lean: 7,               // how far the page tips over, degrees
-  turn: 28,              // how far the page turns away, degrees
-  carrotSize: 3.2,       // carrot size as it leaves the ground, 1 = its size in the header
-  carrotSpin: 400,       // how far the carrot tumbles, degrees
+  distance: 0.14,        // how much of the page width counts as a swipe
+  flick: 0.3,            // or this speed, in pixels per millisecond
 };
 
 const root = document.documentElement;
 const stage = document.querySelector('.stage');
 const sheet = document.querySelector('.sheet');
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-// The landing page header, underneath this page
-const beneath = document.createElement('div');
-beneath.className = 'beneath';
-beneath.inert = true;
-beneath.setAttribute('aria-hidden', 'true');
-beneath.innerHTML = `<header>
-  <h1><span class="logo carrot-slot"><span id="carrot-logo"></span></span>automation farms</h1>
+// The landing page header, waiting to the left of this page
+const home = document.createElement('div');
+home.className = 'home';
+home.inert = true;
+home.setAttribute('aria-hidden', 'true');
+home.innerHTML = `<header>
+  <h1><span id="carrot-logo" class="logo"></span>automation farms</h1>
   <button class="account-button" type="button" tabindex="-1"></button>
 </header>`;
-stage.prepend(beneath);
-const slot = beneath.querySelector('.carrot-slot');
-const carrot = document.getElementById('carrot-logo');
-// Drawn at its largest size and scaled down, so it stays sharp all the way
-carrot.style.width = `${SWIPE.carrotSize * 100}%`;
+stage.prepend(home);
 
 let x = 0;               // how far the page has moved right, in pixels
 let speed = 0;           // pixels per millisecond
@@ -41,22 +31,9 @@ let leaving = false;
 let frame = 0;
 
 function draw() {
-  const width = stage.clientWidth, p = Math.min(x / width, 1), still = calm.matches;
-  root.style.setProperty('--swipe', p.toFixed(4));     // each page's style.css moves its logo with this
   root.classList.toggle('swiping', x > 0);
-
-  sheet.style.transform = x === 0 ? '' : still ? `translateX(${x}px)`
-    : `translateX(${x * 1.15}px) rotateY(${SWIPE.turn * p}deg) rotate(${SWIPE.lean * p}deg) scale(${1 - 0.12 * p})`;
-  sheet.style.borderRadius = `${Math.min(p * 8, 1) * 28}px`;
-  sheet.style.boxShadow = x === 0 ? '' : `0 12px 48px rgb(0 0 0 / ${Math.min(p * 4, 1) * 0.25})`;
-
-  // The carrot's path: from the ground at the left edge, up in an arc, to the header
-  const left = 1 - p, big = still ? 1 : 1 + (SWIPE.carrotSize - 1) * left;
-  const fromX = -slot.offsetLeft - slot.offsetWidth * 2;
-  const fromY = still ? 0 : stage.clientHeight - slot.offsetTop - slot.offsetHeight;
-  const arc = still ? 0 : Math.sin(Math.PI * p) * stage.clientHeight * 0.12;
-  carrot.style.transform = `translate(${fromX * left ** 2}px, ${fromY * left ** 1.6 - arc * left}px)
-    rotate(${still ? 0 : -SWIPE.carrotSpin * left}deg) scale(${big / SWIPE.carrotSize})`;
+  sheet.style.transform = x === 0 ? '' : `translateX(${x}px)`;
+  home.style.transform = `translateX(${x - stage.clientWidth}px)`;
 }
 
 // Springs the page to where it should end up, keeping the speed of the swipe
@@ -84,7 +61,7 @@ function settle(go) {
   };
   frame = requestAnimationFrame(step);
 }
-const release = () => settle(x > stage.clientWidth * SWIPE.distance || (speed > SWIPE.flick && x > 24));
+const release = () => settle(x > stage.clientWidth * SWIPE.distance || (speed > SWIPE.flick && x > 12));
 
 function moveTo(next, elapsed) {
   next = Math.min(Math.max(next, 0), stage.clientWidth);
@@ -104,10 +81,10 @@ addEventListener('pointermove', (e) => {
   if (!press.dragging) {
     const dx = e.clientX - press.x, dy = e.clientY - press.y;
     if (Math.hypot(dx, dy) < 8) return;
-    if (Math.abs(dx) < Math.abs(dy) || (dx < 0 && x === 0)) { press = null; return; }   // a scroll, or the wrong way
+    if (Math.abs(dy) > Math.abs(dx) || (dx < 0 && x === 0)) { press = null; return; }   // a scroll, or the wrong way
     cancelAnimationFrame(frame);
-    Object.assign(press, { dragging: true, x: e.clientX, from: x });
-    speed = 0;
+    speed = dx / Math.max(e.timeStamp - press.time, 8);   // so that a short flick counts at full speed
+    Object.assign(press, { dragging: true, x: e.clientX, from: x, time: e.timeStamp });
     getSelection()?.removeAllRanges();
     root.setPointerCapture(e.pointerId);
   }

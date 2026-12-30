@@ -103,6 +103,7 @@ header:has(.subname) .logo { position: relative; top: 0.4em; }
 
 /* Between pages, the ground stays put and each logo travels to its new place */
 #ground { view-transition-name: ground; }
+::view-transition-old(ground), ::view-transition-new(ground) { animation: none; mix-blend-mode: normal; }
 #carrot-logo { view-transition-name: carrot-logo; }
 #bee-logo { view-transition-name: bee-logo; }
 #computer-logo { view-transition-name: computer-logo; }
