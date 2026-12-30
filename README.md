@@ -14,8 +14,8 @@ smaller subname in its accent color underneath, and is otherwise empty.
 The landing page sits to the left of the four pages: swiping or dragging from left to
 right on any of them returns to it, with an animation. There is deliberately no text that explains this.
 
-An empty circle in the top right corner will open account management, but does
-nothing yet. A strip of dirt runs along the bottom of the window. The logos and the dirt
+A circle in the top right corner shows a mannequin's face (`assets/blank-avatar.html`). It
+will open account management, but does nothing yet. A strip of dirt runs along the bottom of the window. The logos and the dirt
 are drawn with three.js, loaded from the jsDelivr CDN. The pages are plain HTML,
 CSS and JavaScript, with no framework or build step.
 
@@ -64,7 +64,7 @@ site is served from a subfolder.
 - Name files and folders in snake_case: lowercase words joined by underscores,
   like `landing_page`. Do not use `landing-page` or `landingPage`.
   The logos, `carrot-logo`, `bee-logo`, `book-logo`, `scroll-logo` and
-  `computer-logo`, and the four page folders, such as `hivemind-productivity`, are exceptions.
+  `computer-logo`, the `blank-avatar`, and the four page folders, such as `hivemind-productivity`, are exceptions.
 - Write the name in lower case everywhere, including headings and page titles:
   "automation farms", "hivemind".
 - The carrot is part of the branding. Put the logo (`assets/carrot-logo.js`) to the left of

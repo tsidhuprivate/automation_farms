@@ -18,6 +18,15 @@ To show a logo, load its script and add an element whose id is the file name wit
 `.js`, with the class `logo`, such as `<span id="bee-logo" class="logo"></span>`.
 `page.css` sets its size and shape. Use each logo once per page.
 
+## Blank avatar
+
+`blank-avatar.html` is a low-poly mannequin, shown as a still, circular portrait of its
+face. The account circle on all five pages shows `blank-avatar.png`, a picture of that
+portrait with a see-through background, so the pages do not each draw another 3D model.
+
+After changing `blank-avatar.html`, save a new 256 by 256 pixel picture of the portrait
+over `blank-avatar.png`. Set `portrait` to `false` in the file to see the whole mannequin.
+
 ## Shared by the pages
 
 | File | What it does |
