@@ -1,6 +1,7 @@
 // Low-poly strip of dirt for the bottom of a page. Draws into the element with id
-// "ground" and fills it, so set the size in CSS.
-import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then((THREE) => {
+// "ground" and fills it, so set the size in CSS. Other scripts can add to the scene
+// through groundReady, as landing_ground.js does.
+const groundReady = import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then((THREE) => {
 
 const GROUND = {
   facet: 0.55,           // facet size. Bigger = chunkier
@@ -17,7 +18,7 @@ const GROUND = {
 const holder = document.getElementById('ground');
 const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
 renderer.setClearColor(0x000000, 0);     // see-through above the dirt
-renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
+renderer.domElement.style.cssText = 'position:absolute;bottom:0;width:100%;height:100%';
 holder.append(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -61,8 +62,23 @@ function random(i, j, k = 0) {
 }
 const spread = (i, j, k) => (random(i, j, k) - 0.5) * 2;
 
-const colors = Object.fromEntries(['top', 'middle', 'deep', 'stone'].map((name) => [name,
-  Object.fromEntries(['base', 'shade', 'light'].map((t) => [t, new THREE.Color(GROUND[name][t]).toArray()]))]));
+const TONES = ['base', 'shade', 'light'], colors = {};
+function addColors(palette, names) {
+  for (const name of names) colors[name] = Object.fromEntries(TONES.map((t) => [t, new THREE.Color(palette[name][t]).toArray()]));
+}
+addColors(GROUND, ['top', 'middle', 'deep', 'stone']);
+
+// Triangles in a flat list of coordinates, with the colour name of each one
+function facetMesh(position, colorOf) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  for (const t of TONES)
+    geometry.setAttribute(t, new THREE.Float32BufferAttribute(position.map((_, i) => colors[colorOf(Math.floor(i / 9))][t][i % 3]), 3));
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  return mesh;
+}
 
 // Rows from the far edge, over the surface, then down the cut front. [z, y, colour below this row]
 const ROWS = [
@@ -80,13 +96,28 @@ function point(i, r) {
   ];
 }
 
-let ground = null, builtTo = 0;
+// What other scripts can use
+const strip = {
+  THREE, holder, renderer, scene, spread, addColors, facetMesh, draw,
+  ground: null,          // the dirt
+  builtTo: 0,            // how far the dirt reaches to each side
+  halfWidth: 0,          // how far you can see to each side
+  onResize() {},         // runs after a change of size, before drawing
+  // Shows more space above the dirt. The dirt keeps its size and place, and the picture
+  // rises out of the top of the element, so the element needs overflow: visible.
+  setTop(top) {
+    camera.top = top;
+    renderer.domElement.style.height = `${((top - VIEW_BOTTOM) / (VIEW_TOP - VIEW_BOTTOM)) * 100}%`;
+  },
+};
+function draw() { renderer.render(scene, camera); }
+
 function build(halfWidth) {
   const N = Math.ceil(halfWidth / GROUND.facet) + 2;
-  const position = [], tones = { base: [], shade: [], light: [] };
+  const position = [], names = [];
   const triangle = (a, b, c, color) => {
     position.push(...a, ...b, ...c);
-    for (const t in tones) for (let k = 0; k < 3; k++) tones[t].push(...colors[color][t]);
+    names.push(color);
   };
   for (let r = 0; r < ROWS.length - 1; r++) for (let i = -N; i < N; i++) {
     const a = point(i, r), b = point(i + 1, r), c = point(i + 1, r + 1), d = point(i, r + 1);
@@ -106,28 +137,25 @@ function build(halfWidth) {
     });
     for (let k = 0; k < corners.length; k += 3) triangle(corners[k], corners[k + 1], corners[k + 2], 'stone');
   }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-  for (const t in tones) geometry.setAttribute(t, new THREE.Float32BufferAttribute(tones[t], 3));
-  geometry.computeVertexNormals();
-  if (ground) { scene.remove(ground); ground.geometry.dispose(); }
-  ground = new THREE.Mesh(geometry, material);
-  ground.frustumCulled = false;
-  scene.add(ground);
-  builtTo = halfWidth;
+  if (strip.ground) { scene.remove(strip.ground); strip.ground.geometry.dispose(); }
+  strip.ground = facetMesh(position, (n) => names[n]);
+  scene.add(strip.ground);
+  strip.builtTo = halfWidth;
 }
 
-// Nothing moves, so it only redraws when the page changes size
+// The dirt doesn't move, so it only redraws when the page changes size
 new ResizeObserver(() => {
-  const w = holder.clientWidth, h = holder.clientHeight;
+  const w = holder.clientWidth, h = holder.clientHeight, canvas = renderer.domElement;
   if (!w || !h) return;
-  const halfW = ((VIEW_TOP - VIEW_BOTTOM) / 2) * (w / h);
-  if (halfW > builtTo) build(halfW * 1.15);
-  camera.left = -halfW; camera.right = halfW;
+  const halfWidth = strip.halfWidth = ((VIEW_TOP - VIEW_BOTTOM) / 2) * (w / h);
+  if (halfWidth > strip.builtTo) build(halfWidth * 1.15);
+  camera.left = -halfWidth; camera.right = halfWidth;
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setSize(w, h, false);
-  renderer.render(scene, camera);
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+  strip.onResize();
+  draw();
 }).observe(holder);
 
+return strip;
 });
