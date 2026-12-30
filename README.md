@@ -16,7 +16,7 @@ CSS and JavaScript, with no framework or build step.
 The project will use the MERN stack, with Google Cloud. None of this is set up
 yet.
 
-- MongoDB: database
+- MongoDB: database, hosted on MongoDB Atlas
 - Express: backend web framework
 - React: frontend
 - Node.js: backend runtime
@@ -27,6 +27,7 @@ yet.
 ```
 automation_farms/
 ├── README.md
+├── account_management/     user accounts, empty until the design is agreed
 ├── asset/                  images and other assets
 │   ├── bee-logo.js         spinning bee logo, not used on a page yet
 │   ├── book-logo.js        spinning book logo, not used on a page yet
