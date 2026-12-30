@@ -44,14 +44,16 @@ main {
 
 .tile .logo { height: 3.8em; margin-bottom: 0.3em; }
 .tile .name { font-weight: bold; line-height: 1.1; }
-.tile .subname { font-size: 0.72em; line-height: 1.1; }
+.tile .subname { font-size: 0.72em; line-height: 1.1; transition: color 0.12s; }
 
 .tile:hover { transform: translateY(-6px); box-shadow: 0 10px 24px rgb(0 0 0 / 0.14); }
 .tile:active { transform: scale(0.95); box-shadow: none; }
 .tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-/* The whole border turns the accent color when a tile is clicked. script.js opens the page just after. */
+/* The whole border and the subname turn the accent color when a tile is clicked.
+   script.js opens the page just after. */
 .tile:active, .tile.opening { border-color: var(--accent); }
+.tile:active .subname, .tile.opening .subname { color: var(--accent); }
 
 /* The landing page is to the left of the other pages, so it slides in from the left.
    After a swipe the page has already moved away, so it only fades. */

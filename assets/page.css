@@ -74,6 +74,10 @@ header:has(#scroll-logo, #book-logo) .subname { padding-left: calc(var(--name-si
 
 #carrot-logo, #scroll-logo, #book-logo { aspect-ratio: 3 / 4; }
 
+/* With a subname, the middle of the logo lines up with the middle of the two lines of
+   text, from the top of the name to the bottom of the subname */
+header:has(.subname) .logo { position: relative; top: 0.4em; }
+
 .account-button {
   grid-column: 3;
   justify-self: end;

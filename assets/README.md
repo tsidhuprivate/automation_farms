@@ -3,8 +3,8 @@
 ## Logos
 
 Each logo is a spinning low-poly model that stands for one page. Each of the four pages also has
-an accent color, which colors its subname and its tile's border when it is
-clicked. The colors are set in `page.css`.
+an accent color. It colors the page's subname, and the tile's border and subname when the
+tile is clicked. The colors are set in `page.css`.
 
 | Logo | File | Name | Subname | Accent color | Page |
 | --- | --- | --- | --- | --- | --- |

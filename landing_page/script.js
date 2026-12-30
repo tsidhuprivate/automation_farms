@@ -7,7 +7,7 @@ try {
   }
 } catch { /* storage is off: no entrance */ }
 
-// Clicking a tile shows its accent border for a moment, then opens the page
+// Clicking a tile shows its accent color for a moment, then opens the page
 addEventListener('click', (e) => {
   const tile = e.target.closest?.('.tile');
   if (!tile || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // new tab or window: leave it alone
