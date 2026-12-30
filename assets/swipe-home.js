@@ -107,8 +107,8 @@ addEventListener('pointermove', (e) => {
     if (Math.hypot(dx, dy) < 8) return;
     if (Math.abs(dy) > Math.abs(dx) * SWIPE.steepness || (dx < 0 && x === 0)) { press = null; return; }   // a scroll, or the wrong way
     cancelAnimationFrame(frame);
-    Object.assign(press, { dragging: true, x: e.clientX, from: x });
-    speed = 0;
+    speed = dx / Math.max(e.timeStamp - press.time, 8);   // so that a short flick counts at full speed
+    Object.assign(press, { dragging: true, x: e.clientX, from: x, time: e.timeStamp });
     getSelection()?.removeAllRanges();
     root.setPointerCapture(e.pointerId);
   }
