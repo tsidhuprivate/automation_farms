@@ -1,0 +1,8 @@
+/* The header, logos and ground are styled in ../assets/page.css */
+
+/* The bee flies off in a wavy line as the page is swiped. --swipe goes from 0 to 1. */
+@media (prefers-reduced-motion: no-preference) {
+  .swiping #bee-logo {
+    transform: translate(calc(var(--swipe) * -9em), calc(sin(var(--swipe) * 900deg) * 0.9em)) rotate(calc(sin(var(--swipe) * 900deg) * -16deg));
+  }
+}

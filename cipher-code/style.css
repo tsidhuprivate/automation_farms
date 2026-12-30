@@ -1,0 +1,8 @@
+/* The header, logos and ground are styled in ../assets/page.css */
+
+/* The computer hops away in square steps as the page is swiped. --swipe goes from 0 to 1. */
+@media (prefers-reduced-motion: no-preference) {
+  .swiping #computer-logo {
+    transform: translate(calc(round(var(--swipe), 0.05) * -5em), calc(mod(round(var(--swipe), 0.05), 0.1) * -7em));
+  }
+}

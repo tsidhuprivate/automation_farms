@@ -1,0 +1,8 @@
+/* The header, logos and ground are styled in ../assets/page.css */
+
+/* The scroll rolls away as the page is swiped. --swipe goes from 0 to 1. */
+@media (prefers-reduced-motion: no-preference) {
+  .swiping #scroll-logo {
+    transform: translateX(calc(var(--swipe) * -6em)) rotate(calc(var(--swipe) * -720deg));
+  }
+}

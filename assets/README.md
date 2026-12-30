@@ -1,0 +1,27 @@
+# assets
+
+## Logos
+
+Each logo is a spinning low-poly model that stands for one page. Each of the four pages also has
+an accent color, which colors its subname and the border drawn around its tile when it is
+clicked. The colors are set in `page.css`.
+
+| Logo | File | Name | Subname | Accent color | Page |
+| --- | --- | --- | --- | --- | --- |
+| Carrot | `carrot-logo.js` | automation farms | none | none | `landing_page/` |
+| Bee | `bee-logo.js` | hivemind | productivity | Yellow `#dc9c00` | `hivemind-productivity/` |
+| Computer | `computer-logo.js` | cipher | code | Green `#2b9a43` | `cipher-code/` |
+| Scroll | `scroll-logo.js` | scroll | documents | Blue `#2f6fe4` | `scroll-documents/` |
+| Book | `book-logo.js` | codex | play | Red `#dc3329` | `codex-play/` |
+
+To show a logo, load its script and add an element whose id is the file name without
+`.js`, with the class `logo`, such as `<span id="bee-logo" class="logo"></span>`.
+`page.css` sets its size and shape. Use each logo once per page.
+
+## Shared by the pages
+
+| File | What it does |
+| --- | --- |
+| `ground.js` | Draws the strip of dirt along the bottom |
+| `page.css` | Styles the header, name, subname, logos, account circle and ground on all five pages |
+| `swipe-home.js`, `swipe-home.css` | Swiping or dragging from left to right on one of the four pages returns to the landing page |
