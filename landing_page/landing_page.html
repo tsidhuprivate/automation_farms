@@ -4,17 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>🥕 automation farms</title>
+  <link rel="stylesheet" href="../assets/page.css">
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <script src="script.js"></script>
   <script src="../assets/carrot-logo.js" defer></script>
+  <script src="../assets/bee-logo.js" defer></script>
+  <script src="../assets/computer-logo.js" defer></script>
+  <script src="../assets/scroll-logo.js" defer></script>
+  <script src="../assets/book-logo.js" defer></script>
   <script src="../assets/ground.js" defer></script>
 </head>
 <body>
   <header>
-    <h1><span id="carrot-logo" role="img" aria-label="Carrot logo"></span>automation farms</h1>
+    <h1><span id="carrot-logo" class="logo" role="img" aria-label="Carrot logo"></span>automation farms</h1>
     <!-- Will open account management. Does nothing yet. -->
-    <button id="account-button" type="button" aria-label="Account"></button>
+    <button class="account-button" type="button" aria-label="Account"></button>
   </header>
+  <main>
+    <nav class="tiles" aria-label="Pages">
+      <a class="tile hivemind" href="../hivemind-productivity/hivemind-productivity.html">
+        <span id="bee-logo" class="logo" aria-hidden="true"></span>
+        <span class="name">hivemind</span>
+        <span class="subname">productivity</span>
+      </a>
+      <a class="tile cipher" href="../cipher-code/cipher-code.html">
+        <span id="computer-logo" class="logo" aria-hidden="true"></span>
+        <span class="name">cipher</span>
+        <span class="subname">code</span>
+      </a>
+      <a class="tile scroll" href="../scroll-documents/scroll-documents.html">
+        <span id="scroll-logo" class="logo" aria-hidden="true"></span>
+        <span class="name">scroll</span>
+        <span class="subname">documents</span>
+      </a>
+      <a class="tile codex" href="../codex-play/codex-play.html">
+        <span id="book-logo" class="logo" aria-hidden="true"></span>
+        <span class="name">codex</span>
+        <span class="subname">play</span>
+      </a>
+    </nav>
+  </main>
   <div id="ground" aria-hidden="true"></div>
 </body>
 </html>

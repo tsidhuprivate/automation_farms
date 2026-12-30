@@ -1,0 +1,88 @@
+/* Shared by the landing page and the four pages it links to, so the header, the
+   logos and the ground look the same everywhere. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+/* One row: the name in the middle and the account circle on the right, with equal
+   space on both sides so the name stays centered. The subname goes underneath. */
+header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 16px;
+}
+
+/* The font shrinks on phones so the whole row fits. 128px is the space the circle
+   needs, mirrored on the left. The carrot and "automation farms" are about 10.4em wide. */
+h1, .subname { --name-size: min(2rem, calc((100vw - 128px) / 10.4)); }
+
+h1 {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  margin: 0;
+  font-size: var(--name-size);
+  white-space: nowrap;
+}
+
+.subname {
+  color: #6b6b6b;
+  font-weight: normal;
+}
+
+header .subname {
+  grid-column: 2;
+  margin: 0;
+  font-size: calc(var(--name-size) * 0.56);
+  text-align: center;
+}
+
+.logo {
+  flex: none;
+  height: 2em;
+  aspect-ratio: 1;
+}
+
+#carrot-logo, #scroll-logo, #book-logo { aspect-ratio: 3 / 4; }
+
+.account-button {
+  grid-column: 3;
+  justify-self: end;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid black;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+#ground {
+  position: relative;
+  flex: none;
+  height: 10vh;
+  height: 10svh;
+  margin-top: auto;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Between pages, the ground stays put and each logo travels to its new place */
+#ground { view-transition-name: ground; }
+#carrot-logo { view-transition-name: carrot-logo; }
+#bee-logo { view-transition-name: bee-logo; }
+#computer-logo { view-transition-name: computer-logo; }
+#scroll-logo { view-transition-name: scroll-logo; }
+#book-logo { view-transition-name: book-logo; }

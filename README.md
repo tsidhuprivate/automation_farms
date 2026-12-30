@@ -4,11 +4,19 @@ Read this first when working in this repository.
 
 ## Current state
 
-The project has a blank landing page: a single "automation farms" heading with
-the spinning carrot logo to its left, set in Helvetica with Arial as the fallback.
+The landing page has an "automation farms" heading with the spinning carrot logo to its
+left, set in Helvetica with Arial as the fallback. In the center, four rounded square
+tiles link to four pages: hivemind (productivity), cipher (code), scroll (documents) and
+codex (play). Each page has its own logo and name in the same heading format, with a
+smaller grey subname underneath, and is otherwise empty. `assets/README.md` lists which
+logo belongs to which page.
+
+Swiping or dragging left on any of the four pages returns to the landing page, with an
+animation. There is deliberately no text that explains this.
+
 An empty circle in the top right corner will open account management, but does
-nothing yet. A strip of dirt runs along the bottom of the window. The logo and the dirt are drawn
-with three.js, loaded from the jsDelivr CDN. It is plain HTML,
+nothing yet. A strip of dirt runs along the bottom of the window. The logos and the dirt
+are drawn with three.js, loaded from the jsDelivr CDN. The pages are plain HTML,
 CSS and JavaScript, with no framework or build step.
 
 `account_management` is a separate app where people create an account and sign in, with
@@ -35,18 +43,16 @@ automation_farms/
 │   ├── client/             React pages
 │   ├── server/             Express API and its tests
 │   └── deploy.sh           deploys to Google Cloud Run
-├── assets/                 images and other assets
-│   ├── bee-logo.js         spinning bee logo, not used on a page yet
-│   ├── book-logo.js        spinning book logo, not used on a page yet
-│   ├── carrot-logo.js      spinning carrot logo
-│   ├── computer-logo.js    spinning computer logo, not used on a page yet
-│   ├── ground.js           strip of dirt along the bottom of the page
-│   └── scroll-logo.js      spinning scroll logo, not used on a page yet
+├── assets/                 logos and code shared by the pages, see its README
 ├── index.html              redirects to the landing page
-└── landing_page/
-    ├── landing_page.html   page content
-    ├── style.css           styles (Helvetica font)
-    └── script.js           scripts (placeholder)
+├── landing_page/
+│   ├── landing_page.html   page content
+│   ├── style.css           the tiles
+│   └── script.js           plays the tiles' entrance after a swipe home
+├── hivemind-productivity/  bee page. Each of these four has an html, css and js file
+├── cipher-code/            computer page
+├── scroll-documents/       scroll page
+└── codex-play/             book page
 ```
 
 To view the page, open `index.html` in a browser. It redirects to
@@ -58,9 +64,9 @@ site is served from a subfolder.
 - Name files and folders in snake_case: lowercase words joined by underscores,
   like `landing_page`. Do not use `landing-page` or `landingPage`.
   The logos, `carrot-logo`, `bee-logo`, `book-logo`, `scroll-logo` and
-  `computer-logo`, are exceptions.
+  `computer-logo`, and the four page folders, such as `hivemind-productivity`, are exceptions.
 - Write the name in lower case everywhere, including headings and page titles:
-  "automation farms".
+  "automation farms", "hivemind".
 - The carrot is part of the branding. Put the logo (`assets/carrot-logo.js`) to the left of
   the name. Where only text fits, such as page titles, use the emoji instead:
   "🥕 automation farms".

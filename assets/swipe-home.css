@@ -1,0 +1,42 @@
+/* Layers for the swipe back to the landing page. See swipe-home.js. */
+html { overscroll-behavior-x: none; }        /* a trackpad swipe must not trigger browser history */
+
+/* Reaches a little behind the ground, so the page slides away behind the dirt */
+.stage {
+  position: relative;
+  flex: 1;
+  display: grid;
+  margin-bottom: -5vh;
+  margin-bottom: -5svh;
+  overflow: hidden;
+  overflow: clip;
+  perspective: 1400px;
+  touch-action: pan-y pinch-zoom;
+}
+
+.sheet {
+  position: relative;
+  background: white;
+  transform-origin: 50% 100%;
+}
+
+/* The landing page header, waiting underneath */
+.beneath {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.carrot-slot {
+  position: relative;
+  aspect-ratio: 3 / 4;
+}
+.carrot-slot #carrot-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.swiping .stage { cursor: grabbing; }
+.swiping .sheet { will-change: transform; }
+.swiping, .swiping * { user-select: none; -webkit-user-select: none; }
