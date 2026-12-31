@@ -2,7 +2,7 @@
 // out and eats it, over and over. ground.js draws the dirt, so load that first.
 groundReady.then((strip) => {
 
-const { THREE, holder, renderer, scene, spread, addColors, facetMesh, draw } = strip;
+const { THREE, scene, spread, addColors, facetMesh } = strip;
 
 // Times are in seconds. Each pair is [shortest, longest], picked at random every round.
 const STORY = {
@@ -324,18 +324,7 @@ function advance(dt) {
   }
 }
 
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  // A still picture for people who prefer less motion
-  strip.onResize = () => { if (!carrot.visible) { plant(); growth(1); } };
-} else {
-  // Plays only while the ground is on screen
-  let last = 0;
-  const tick = (now) => {
-    advance(Math.min((now - last) / 1000, 0.05));
-    last = now;
-    draw();
-  };
-  new IntersectionObserver(([entry]) => renderer.setAnimationLoop(entry.isIntersecting ? tick : null)).observe(holder);
-}
+// People who prefer less motion get a still picture
+if (!strip.play(advance)) strip.onResize = () => { if (!carrot.visible) { plant(); growth(1); } };
 
 });
