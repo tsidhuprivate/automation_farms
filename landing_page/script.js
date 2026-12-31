@@ -1,11 +1,12 @@
-// Runs before the page is drawn. After a swipe home from one of the four pages
-// (see ../assets/swipe-home.js), style.css plays the tiles' entrance.
+// Runs before the page is drawn. When one of the four pages was peeled away to get here
+// (see ../assets/swipe-home.js), style.css swaps this page in without an animation.
 try {
-  if (sessionStorage.getItem('swiped-home')) {
-    sessionStorage.removeItem('swiped-home');
-    document.documentElement.classList.add('swiped-home');
+  if (window === top && sessionStorage.getItem('peeled-home')) {   // not in the copy under a page
+    sessionStorage.removeItem('peeled-home');
+    document.documentElement.classList.add('peeled-home');
+    addEventListener('load', () => setTimeout(() => document.documentElement.classList.remove('peeled-home'), 1500));
   }
-} catch { /* storage is off: no entrance */ }
+} catch { /* storage is off: no special swap */ }
 
 // Clicking a tile shows its accent color for a moment, then opens the page
 addEventListener('click', (e) => {
