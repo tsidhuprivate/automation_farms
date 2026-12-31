@@ -5,7 +5,7 @@ import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(
 const LOGO = {
   rough: 0.05,           // how crinkled the parchment is, 0 = smooth
   ragged: 0.05,          // how torn the side edges are, 0 = straight
-  spinSpeed: 1.2,        // radians per second, negative = other way
+  spinSpeed: 0.5,        // radians per second, negative = other way
   tilt: 0.16,            // lean, radians
   gloss: 0.3,            // how strongly facets catch the light, 0 = matte
   paper: { base: '#f0d49a', shade: '#a8743a', light: '#fff0c8' },
