@@ -18,6 +18,12 @@ To show a logo, load its script and add an element whose id is the file name wit
 `.js`, with the class `logo`, such as `<span id="bee-logo" class="logo"></span>`.
 `page.css` sets its size and shape. Use each logo once per page.
 
+## Gear icon
+
+`gear-icon.js` is a still low-poly gear, not used on a page yet. To show it, load its script
+and add `<span id="gear-icon" role="img" aria-label="Gear icon"></span>`. It fills that
+element, so set a square size in CSS, with `display: inline-block`.
+
 ## Blank avatar
 
 `blank-avatar.html` is a low-poly mannequin, shown as a still, circular portrait of its
