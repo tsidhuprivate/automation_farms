@@ -4,7 +4,7 @@ import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(
 
 const LOGO = {
   rough: 0.05,           // how bumpy the facets are, 0 = flat covers
-  spinSpeed: 1.2,        // radians per second, negative = other way
+  spinSpeed: 0.5,        // radians per second, negative = other way
   swaySize: 0.09,        // how far the bookmark swings, 0 = still
   tilt: 0.2,             // lean, radians
   gloss: 0.35,           // how strongly facets catch the light, 0 = matte

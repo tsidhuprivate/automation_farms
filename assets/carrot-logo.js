@@ -5,7 +5,7 @@ import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(
 const LOGO = {
   sides: 8,              // facets around the carrot. 5 = very blocky, 14 = rounder
   rough: 0.05,           // how uneven the facets are, 0 = perfectly regular
-  spinSpeed: 1.2,        // radians per second, negative = other way
+  spinSpeed: 1.0,        // radians per second, negative = other way
   tilt: 0.3,             // lean, radians
   gloss: 0.35,           // how strongly facets catch the light, 0 = matte
   carrot: { base: '#ff7f11', shade: '#b93205', light: '#ffb04a', crease: '#a83203' },
