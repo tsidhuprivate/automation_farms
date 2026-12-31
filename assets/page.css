@@ -24,18 +24,17 @@ body {
   font-family: Helvetica, Arial, sans-serif;
 }
 
-/* One row: the name in the middle of the window, its logo hanging off to the left, and the
-   account circle on the right. On the landing page, the carrot and the name are centered
-   together instead. The name always keeps one circle's width away from the
-   circle. When the window is too narrow for that, it moves left instead of staying
-   centered. The subname goes underneath, centered on the name. */
+/* One row: the account circle on the right, and the name in the middle of the space to the
+   left of the circle, with its logo hanging off to the left. On the landing page, the
+   carrot and the name are centered together instead. The subname goes underneath,
+   centered on the name. */
 header {
-  /* The font shrinks on phones so the whole row fits beside the circle, the space before
-     it and the 16px on each side. The carrot and "automation farms" are about 10.4em wide. */
-  --name-size: min(2rem, calc((100vw - 32px - 2 * var(--circle)) / 10.4));
+  /* The font shrinks on phones so the whole row fits, with 16px at both ends and before
+     the circle. The carrot and "automation farms" are about 10.4em wide. */
+  --name-size: min(2rem, calc((100vw - 48px - var(--circle)) / 10.4));
   --logo-space: calc(var(--name-size) * 2.25);      /* the logo and the gap after it */
   display: grid;
-  grid-template-columns: minmax(var(--logo-space), 1fr) auto minmax(calc(2 * var(--circle)), 1fr);
+  grid-template-columns: minmax(var(--logo-space), 1fr) auto minmax(0, 1fr) calc(16px + var(--circle));
   align-items: center;
   padding: 16px;
 }
@@ -83,7 +82,7 @@ header:has(.subname) :is(h1, .subname) { top: calc(var(--name-size) * -0.37); }
 header:has(.subname) .logo { top: 0.37em; }
 
 .account-button {
-  grid-column: 3;
+  grid-column: 4;
   justify-self: end;
   box-sizing: border-box;
   width: var(--circle);
