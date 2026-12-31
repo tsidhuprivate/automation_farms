@@ -32,5 +32,6 @@ over `blank-avatar.png`. Set `portrait` to `false` in the file to see the whole 
 | File | What it does |
 | --- | --- |
 | `ground.js` | Draws the strip of dirt along the bottom |
+| `landing_ground.js` | Landing page only. Adds a carrot that grows in the dirt and a rabbit that comes to eat it. Needs `ground.js`, which draws the dirt |
 | `page.css` | Styles the header, name, subname, logos, account circle and ground on all five pages |
 | `swipe-home.js`, `swipe-home.css` | Swiping or dragging from left to right on one of the four pages returns to the landing page |
