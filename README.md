@@ -8,7 +8,8 @@ The landing page has an "automation farms" heading with the spinning carrot logo
 left, set in Helvetica with Arial as the fallback. In the center, four rounded square
 tiles link to four pages: hivemind (productivity), cipher (code), scroll (documents) and
 codex (play). Each page has its own logo and name in the same heading format, with a
-smaller subname in its accent color underneath, and is otherwise empty.
+smaller subname in its accent color underneath. The hivemind page is a place to type, with
+Markdown formatting and no saving. The other three are otherwise empty.
 `assets/README.md` lists each page's logo and accent color, and each page has its own README.
 
 The landing page sits to the left of the four pages: swiping or dragging from left to
@@ -45,7 +46,7 @@ automation_farms/
 │   ├── client/             React pages
 │   ├── server/             Express API and its tests
 │   └── deploy.sh           deploys to Google Cloud Run
-├── assets/                 logos and code shared by the pages, see its README
+├── assets/                 logos, icons and code shared by the pages, see its README
 ├── index.html              redirects to the landing page
 ├── landing_page/
 │   ├── landing_page.html   page content
@@ -66,7 +67,7 @@ site is served from a subfolder.
 - Name files and folders in snake_case: lowercase words joined by underscores,
   like `landing_page`. Do not use `landing-page` or `landingPage`.
   The logos, `carrot-logo`, `bee-logo`, `book-logo`, `scroll-logo` and
-  `computer-logo`, the `blank-avatar`, and the four page folders, such as `hivemind-productivity`, are exceptions.
+  `computer-logo`, the `gear-icon`, the `blank-avatar`, and the four page folders, such as `hivemind-productivity`, are exceptions.
 - Write the name in lower case everywhere, including headings and page titles:
   "automation farms", "hivemind".
 - The carrot is part of the branding. Put the logo (`assets/carrot-logo.js`) to the left of

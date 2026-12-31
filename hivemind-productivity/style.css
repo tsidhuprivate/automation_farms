@@ -1,1 +1,52 @@
 /* hivemind page styles. The header, logos and ground are styled in ../assets/page.css */
+
+/* The page is exactly as tall as the window, so long text scrolls between the header and
+   the ground instead of pushing the ground down */
+body {
+  height: 100vh;
+  height: 100dvh;
+}
+.stage {
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The typing area. It ends where the ground starts, or at the top of the on-screen
+   keyboard, whose height script.js puts in --keyboard. The page itself reaches 5svh
+   behind the ground, see .stage in swipe-home.css. */
+#writing {
+  flex: 1;
+  min-height: 0;
+  margin-bottom: max(5svh, calc(var(--keyboard, 0px) - 5svh));
+}
+#writing .cm-editor { height: 100%; outline: none; }
+#writing .cm-scroller {
+  font: 1.125rem/1.5 Helvetica, Arial, sans-serif;      /* under 16px, iPhones zoom in on tap */
+  touch-action: pan-y pinch-zoom;                       /* sideways is the swipe home */
+}
+#writing .cm-content {
+  /* Lines stay a readable length, but the whole width can be clicked */
+  padding: 8px max(16px, calc((100% - 42rem) / 2)) 24px;
+  caret-color: var(--accent);
+  touch-action: pan-y pinch-zoom;
+}
+#writing .cm-line { padding: 0; }
+
+/* Markdown */
+.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6 { font-weight: bold; line-height: 1.3; }
+.md-h1 { font-size: 1.75em; }
+.md-h2 { font-size: 1.4em; }
+.md-h3 { font-size: 1.2em; }
+.md-bold { font-weight: bold; }
+.md-italic { font-style: italic; }
+.md-strike { text-decoration: line-through; }
+.md-link { color: #2f6fe4; text-decoration: underline; }
+.md-code { background: #f2f2f2; border-radius: 3px; }
+.md-quote { color: #6b6b6b; font-style: italic; }
+.md-symbol { color: #a8a8a8; font-weight: normal; }
+.md-divider { display: inline-block; width: 100%; border-top: 1px solid #c8c8c8; vertical-align: middle; }

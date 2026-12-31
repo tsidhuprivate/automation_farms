@@ -231,12 +231,10 @@ function* story() {
     yield* over(between(STORY.grow), growth);
     yield* over(between(STORY.wait));
 
-    // The rabbit arrives from a random side
-    const way = Math.random() < 0.5 ? 1 : -1, facing = way > 0 ? 0 : Math.PI;
-    rabbit.position.set(-way * (strip.halfWidth + 1.2 * STORY.size), 0, spot.z);
-    rabbit.rotation.set(0, facing, 0);
+    // The rabbit arrives from the left
+    rabbit.position.set(-(strip.halfWidth + 1.2 * STORY.size), 0, spot.z);
     rabbit.visible = true;
-    yield* hopAlong(spot.x - way * STORY.size, spot.z);
+    yield* hopAlong(spot.x - STORY.size, spot.z);
 
     // Sniffs, then tugs the carrot out of the ground
     yield* over(0.9, (t) => { bow = ease(Math.min(1, t * 2)); head.rotation.z = -0.35 * bow + Math.sin(t * 40) * 0.05; });
@@ -245,16 +243,15 @@ function* story() {
       const tug = Math.abs(Math.sin(t * Math.PI * 2));
       bow = 1 - tug * 0.45;
       head.rotation.z = -0.35 + tug * 0.12;
-      carrot.rotation.z = lean + way * tug * 0.12;
+      carrot.rotation.z = lean + tug * 0.12;
       carrot.position.y = spot.y + (0.21 + tug * 0.07) * STORY.size;
     });
     burst(spot, false, 9);
     const from = carrot.position.clone(), fromTurn = carrot.quaternion.clone();
     look = head.rotation.z;
-    const yaw = facing - way * 0.5;        // turns a little toward the viewer
     yield* over(0.55, (t) => {
       sit = ease(t);
-      rabbit.rotation.y = mix(facing, yaw, sit);
+      rabbit.rotation.y = -0.5 * sit;      // turns a little toward the viewer
       pose();
       held(0);
       carrot.position.lerpVectors(from, heldAt, sit);
@@ -285,12 +282,11 @@ function* story() {
     yield* over(0.35, (t) => { sit = 1 - ease(t); });
     head.rotation.z = 0;
 
-    // Hops off, sometimes back the way it came
-    const leave = Math.random() < 0.5 ? way : -way;
-    yield* turnTo(leave > 0 ? 0 : Math.PI);
+    // Turns to face right again and hops off that way
+    yield* turnTo(0);
     settling = over(1.2, (t) => mound.scale.set(STORY.size, STORY.size * Math.max(0.01, 1 - ease(t)), STORY.size));
     settling.next();
-    yield* hopAlong(leave * (strip.halfWidth + 1.4 * STORY.size), spot.z);
+    yield* hopAlong(strip.halfWidth + 1.4 * STORY.size, spot.z);
     rabbit.visible = false;
   }
 }
