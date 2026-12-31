@@ -1,6 +1,6 @@
 // Low-poly strip of dirt for the bottom of a page. Draws into the element with id
 // "ground" and fills it, so set the size in CSS. Other scripts can add to the scene
-// through groundReady, as landing_ground.js does.
+// through groundReady, as landing_ground.js and hivemind_ground.js do.
 const groundReady = import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then((THREE) => {
 
 const GROUND = {
@@ -98,19 +98,34 @@ function point(i, r) {
 
 // What other scripts can use
 const strip = {
-  THREE, holder, renderer, scene, spread, addColors, facetMesh, draw,
+  THREE, scene, spread, addColors, facetMesh, play,
   ground: null,          // the dirt
   builtTo: 0,            // how far the dirt reaches to each side
   halfWidth: 0,          // how far you can see to each side
   onResize() {},         // runs after a change of size, before drawing
   // Shows more space above the dirt. The dirt keeps its size and place, and the picture
-  // rises out of the top of the element, so the element needs overflow: visible.
+  // rises out of the top of the element.
   setTop(top) {
     camera.top = top;
     renderer.domElement.style.height = `${((top - VIEW_BOTTOM) / (VIEW_TOP - VIEW_BOTTOM)) * 100}%`;
   },
 };
 function draw() { renderer.render(scene, camera); }
+
+// Runs `advance` with the seconds since the last frame, then redraws unless it returns
+// false. Only while the ground is on screen. Does nothing and returns false for people
+// who prefer less motion.
+function play(advance) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  let last = 0;
+  const tick = (now) => {
+    const changed = advance(Math.min((now - last) / 1000, 0.05));
+    last = now;
+    if (changed !== false) draw();
+  };
+  new IntersectionObserver(([entry]) => renderer.setAnimationLoop(entry.isIntersecting ? tick : null)).observe(holder);
+  return true;
+}
 
 function build(halfWidth) {
   const N = Math.ceil(halfWidth / GROUND.facet) + 2;
@@ -143,7 +158,7 @@ function build(halfWidth) {
   strip.builtTo = halfWidth;
 }
 
-// The dirt doesn't move, so it only redraws when the page changes size
+// The dirt doesn't move, so on its own it only redraws when the page changes size
 new ResizeObserver(() => {
   const w = holder.clientWidth, h = holder.clientHeight, canvas = renderer.domElement;
   if (!w || !h) return;

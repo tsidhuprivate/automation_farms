@@ -1,6 +1,7 @@
 // Spinning low-poly bee logo. Draws into the element with id "bee-logo" and fills
-// it, so set the size in CSS. Keep the element square.
-import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then((THREE) => {
+// it, so set the size in CSS. Keep the element square. hivemind_ground.js borrows the
+// model through beeReady.
+const beeReady = import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then((THREE) => {
 
 const LOGO = {
   sides: 8,              // facets around the body. 5 = very blocky, 14 = rounder
@@ -32,18 +33,17 @@ const material = new THREE.ShaderMaterial({
   uniforms: { uGloss: { value: LOGO.gloss } },
   vertexShader: /* glsl */`
     attribute vec3 base, shade, light;
-    varying vec3 vN, vView, vBase, vShade, vLight;
+    varying vec3 vN, vBase, vShade, vLight;
     void main() {
-      vec4 mv = modelViewMatrix * vec4(position, 1.0);
-      vN = normalMatrix * normal; vView = -mv.xyz;
+      vN = normalMatrix * normal;
       vBase = base; vShade = shade; vLight = light;
-      gl_Position = projectionMatrix * mv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }`,
   fragmentShader: /* glsl */`
     uniform float uGloss;
-    varying vec3 vN, vView, vBase, vShade, vLight;
+    varying vec3 vN, vBase, vShade, vLight;
     void main() {
-      vec3 n = normalize(vN), v = normalize(vView), l = normalize(vec3(-0.5, 0.65, 0.7));
+      vec3 n = normalize(vN), v = vec3(0.0, 0.0, 1.0), l = normalize(vec3(-0.5, 0.65, 0.7));
       float d = dot(n, l) * 0.5 + 0.5;
       vec3 c = mix(vShade, vBase, smoothstep(0.15, 0.68, d));
       c = mix(c, vLight, smoothstep(0.68, 1.0, d) * 0.85);
@@ -131,7 +131,6 @@ for (const side of [-1, 1]) {
 model.add(head);
 
 // Wings: a big and a small one on each side
-const wings = [];
 for (const side of [-1, 1]) for (const [length, width, x, back, spread] of [[1.55, 0.52, 0.2, 0.3, 0.62], [1.1, 0.4, -0.12, 0.8, 0.85]]) {
   const blade = gem(6, [[0.22, 0], [0.7, 0.3], [1, 0.62], [0.72, 0.9], [0, 1]].map(([r, t]) => ({ r, t, p: wing })),
     ({ r, t }, a, lump) => [Math.sin(a) * r * width * lump, t * length, Math.cos(a) * r * 0.1]);
@@ -140,13 +139,13 @@ for (const side of [-1, 1]) for (const [length, width, x, back, spread] of [[1.5
   hinge.position.set(x, 0.78, side * 0.18);
   hinge.add(blade);
   model.add(hinge);
-  wings.push({ hinge, side, spread });
+  hinge.userData = { side, spread };
 }
-function flap(time) {
-  const swing = Math.sin(time * LOGO.flapSpeed) * LOGO.flapSize;
-  for (const { hinge, side, spread } of wings) hinge.rotation.x = side * (spread + swing);
+// Swings the wings of this model or a copy of it, by an angle in radians
+function flap(bee, swing) {
+  for (const { rotation, userData: { side, spread } } of bee.children) if (side) rotation.x = side * (spread + swing);
 }
-flap(0);
+flap(model, 0);
 
 model.rotation.z = LOGO.tilt;
 model.position.set(0.02, -0.42, 0);
@@ -176,10 +175,11 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     last = now;
     time += dt;
     bee.rotation.y += LOGO.spinSpeed * dt;
-    flap(time);
+    flap(model, Math.sin(time * LOGO.flapSpeed) * LOGO.flapSize);
     draw();
   };
   new IntersectionObserver(([entry]) => renderer.setAnimationLoop(entry.isIntersecting ? tick : null)).observe(holder);
 }
 
+return { model, flap };
 });

@@ -7,9 +7,6 @@ main {
   padding: 8px 16px;
 }
 
-/* The carrot and the rabbit stand taller than the ground. See ../assets/landing_ground.js */
-#ground { overflow: visible; }
-
 /* Four rounded squares: one row on wide windows, two rows on phones. They shrink to
    fit the space between the header and the ground, leaving --headroom clear above the
    ground for the rabbit. It is doubled because the tiles are centered. */

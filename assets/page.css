@@ -97,8 +97,7 @@ header:has(.subname) .logo { position: relative; top: 0.4em; }
   height: 10vh;
   height: 10svh;
   margin-top: auto;
-  overflow: hidden;
-  pointer-events: none;
+  pointer-events: none;            /* the rabbit and the bee reach up over the page */
 }
 
 /* Between pages, the ground stays put and each logo travels to its new place */

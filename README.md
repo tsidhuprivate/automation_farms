@@ -16,7 +16,8 @@ right on any of them returns to it, with an animation. There is deliberately no 
 
 A circle in the top right corner shows a mannequin's face (`assets/blank-avatar.html`). It
 will open account management, but does nothing yet. A strip of dirt runs along the bottom of the window. On
-the landing page only, a carrot grows in it and a rabbit hops in to eat it. The logos and the dirt
+the landing page only, a carrot grows in it and a rabbit hops in to eat it. On the hivemind page only,
+a bee flies across above it. The logos and the dirt
 are drawn with three.js, loaded from the jsDelivr CDN. The pages are plain HTML,
 CSS and JavaScript, with no framework or build step.
 
