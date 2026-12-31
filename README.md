@@ -63,6 +63,9 @@ site is served from a subfolder.
 
 ## Conventions
 
+- Browsers keep old copies of files for a while, and an old script next to a new one can
+  break a page. After changing any `.css` or `.js` file, raise the number in `?v=2` on
+  every link to a `.css` or `.js` file, on all five pages. Keep the number the same everywhere.
 - Name files and folders in snake_case: lowercase words joined by underscores,
   like `landing_page`. Do not use `landing-page` or `landingPage`.
   The logos, `carrot-logo`, `bee-logo`, `book-logo`, `scroll-logo` and
