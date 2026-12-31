@@ -45,7 +45,7 @@ automation_farms/
 │   ├── client/             React pages
 │   ├── server/             Express API and its tests
 │   └── deploy.sh           deploys to Google Cloud Run
-├── assets/                 logos and code shared by the pages, see its README
+├── assets/                 logos, icons and code shared by the pages, see its README
 ├── index.html              redirects to the landing page
 ├── landing_page/
 │   ├── landing_page.html   page content
@@ -66,7 +66,7 @@ site is served from a subfolder.
 - Name files and folders in snake_case: lowercase words joined by underscores,
   like `landing_page`. Do not use `landing-page` or `landingPage`.
   The logos, `carrot-logo`, `bee-logo`, `book-logo`, `scroll-logo` and
-  `computer-logo`, the `blank-avatar`, and the four page folders, such as `hivemind-productivity`, are exceptions.
+  `computer-logo`, the `gear-icon`, the `blank-avatar`, and the four page folders, such as `hivemind-productivity`, are exceptions.
 - Write the name in lower case everywhere, including headings and page titles:
   "automation farms", "hivemind".
 - The carrot is part of the branding. Put the logo (`assets/carrot-logo.js`) to the left of
