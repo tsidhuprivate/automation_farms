@@ -6,7 +6,6 @@ const { THREE, scene, spread, addColors, facetMesh } = strip;
 
 // Times are in seconds. Each pair is [shortest, longest], picked at random every round.
 const STORY = {
-  firstWait: [0.5, 1.5], // bare ground before the first carrot, after the page loads
   empty: [3, 14],        // bare ground between one carrot and the next
   grow: [3, 6],          // how long the carrot takes to grow
   wait: [4, 15],         // how long it stands before the rabbit turns up
@@ -226,8 +225,8 @@ function held(eaten) {
 
 let settling = null;                       // the heap of dirt sinking back down
 function* story() {
-  yield* over(between(STORY.firstWait));
   for (;;) {
+    yield* over(between(STORY.empty));
     plant();
     yield* over(between(STORY.grow), growth);
     yield* over(between(STORY.wait));
@@ -289,7 +288,6 @@ function* story() {
     settling.next();
     yield* hopAlong(strip.halfWidth + 1.4 * STORY.size, spot.z);
     rabbit.visible = false;
-    yield* over(between(STORY.empty));
   }
 }
 
