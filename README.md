@@ -8,7 +8,8 @@ The landing page has an "automation farms" heading with the spinning carrot logo
 left, set in Helvetica with Arial as the fallback. In the center, four rounded square
 tiles link to four pages: hivemind (productivity), cipher (code), scroll (documents) and
 codex (play). Each page has its own logo and name in the same heading format, with a
-smaller subname in its accent color underneath, and is otherwise empty.
+smaller subname in its accent color underneath. The hivemind page is a place to type, with
+Markdown formatting and no saving. The other three are otherwise empty.
 `assets/README.md` lists each page's logo and accent color, and each page has its own README.
 
 The landing page sits to the left of the four pages: swiping or dragging from left to

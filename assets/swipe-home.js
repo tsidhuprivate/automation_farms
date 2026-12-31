@@ -74,6 +74,9 @@ function moveTo(next, elapsed) {
 let press = null;
 addEventListener('pointerdown', (e) => {
   if (leaving || press || !e.isPrimary || e.button !== 0) return;
+  // Over text you can type in, a mouse drag selects text. A finger still swipes, unless
+  // it is adjusting a selection.
+  if (e.target.closest('[data-typing]') && (e.pointerType === 'mouse' || !getSelection().isCollapsed)) return;
   press = { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp, from: x, dragging: false };
 });
 addEventListener('pointermove', (e) => {
