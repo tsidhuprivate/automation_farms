@@ -10,8 +10,7 @@ const STORY = {
   grow: [3, 6],          // how long the carrot takes to grow
   wait: [4, 15],         // how long it stands before the rabbit turns up
   hop: 0.36,             // time per hop. Lower = faster rabbit
-  rabbitSize: 1,
-  carrotSize: 1,
+  size: 2,               // how big the rabbit and carrot are. After changing it, change --headroom in landing_page/style.css
   carrot: { base: '#ff7f11', shade: '#b93205', light: '#ffb04a' },
   flesh:  { base: '#ffa646', shade: '#d9661a', light: '#ffd08a' },
   leaf:   { base: '#3fb62f', shade: '#0f6326', light: '#a2ec62' },
@@ -21,7 +20,7 @@ const STORY = {
   dark:   { base: '#3a2c2c', shade: '#1a1213', light: '#75605f' },
 };
 addColors(STORY, ['carrot', 'flesh', 'leaf', 'fur', 'cream', 'pink', 'dark']);
-strip.setTop(2.5);                         // room for the rabbit above the dirt
+strip.setTop(0.6 + STORY.size * 1.9);      // room for the rabbit above the dirt
 
 // ---------- Building blocks for the carrot and rabbit ----------
 const group = (...parts) => { const g = new THREE.Group(); if (parts.length) g.add(...parts); return g; };
@@ -124,7 +123,7 @@ for (const z of [-0.2, 0.2]) {
 }
 rabbit.add(upper, thighs);
 rabbit.visible = false;
-rabbit.scale.setScalar(STORY.rabbitSize);
+rabbit.scale.setScalar(STORY.size);
 scene.add(rabbit);
 
 // Crumbs of dirt and carrot
@@ -139,7 +138,7 @@ function burst(at, food, count, power = 1) {
     c.life = 0.9;
     c.mesh.visible = true;
     c.mesh.position.copy(at);
-    c.speed.set((Math.random() - 0.5) * 2.6, 1.4 + Math.random() * 1.8, (Math.random() - 0.3) * 1.6).multiplyScalar(power);
+    c.speed.set((Math.random() - 0.5) * 2.6, 1.4 + Math.random() * 1.8, (Math.random() - 0.3) * 1.6).multiplyScalar(power * STORY.size);
   }
 }
 
@@ -163,7 +162,7 @@ function* over(seconds, step = () => {}) {
 
 const spot = new THREE.Vector3(), FORWARD = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 function plant() {
-  const room = Math.max(0.3, strip.halfWidth - 1.7), last = spot.x;
+  const room = Math.max(0.3, strip.halfWidth - 1.7 * STORY.size), last = spot.x;
   for (let i = 0; i < 8; i++) {            // somewhere new each time
     spot.x = (Math.random() * 2 - 1) * room;
     if (Math.abs(spot.x - last) > room * 0.4) break;
@@ -178,15 +177,15 @@ function plant() {
 }
 function growth(t) {
   const leafy = ease(Math.min(t / 0.7, 1)), root = ease(Math.max(0, (t - 0.35) / 0.65));
-  carrot.scale.setScalar(STORY.carrotSize * mix(0.5, 1, root));
-  carrot.position.set(spot.x, spot.y + mix(-0.12, 0.21, root) * STORY.carrotSize, spot.z);
+  carrot.scale.setScalar(STORY.size * mix(0.5, 1, root));
+  carrot.position.set(spot.x, spot.y + mix(-0.12, 0.21, root) * STORY.size, spot.z);
   leaves.scale.setScalar(Math.max(0.01, leafy));
-  mound.scale.setScalar(Math.max(0.01, ease(Math.min(t / 0.5, 1))));
+  mound.scale.setScalar(STORY.size * Math.max(0.01, ease(Math.min(t / 0.5, 1))));
 }
 
 function* hopTo(x, z) {
   const x0 = rabbit.position.x, y0 = rabbit.position.y, z0 = rabbit.position.z, y1 = heightAt(x, z);
-  const size = STORY.rabbitSize, high = 0.2 + Math.abs(x - x0) * 0.17;
+  const size = STORY.size, high = 0.2 * size + Math.abs(x - x0) * 0.17;
   yield* over(STORY.hop, (t) => {
     rabbit.position.set(mix(x0, x, t), mix(y0, y1, t) + high * 4 * t * (1 - t), mix(z0, z, t));
     rabbit.rotation.z = (0.5 - t) * 0.75 * Math.sin(Math.PI * Math.min(1, t * 1.02));
@@ -200,7 +199,7 @@ function* hopTo(x, z) {
 }
 function* hopAlong(x, z) {
   const x0 = rabbit.position.x, z0 = rabbit.position.z;
-  const hops = Math.max(1, Math.round(Math.abs(x - x0) / 1.35));
+  const hops = Math.max(1, Math.round(Math.abs(x - x0) / (1.35 * STORY.size)));
   for (let i = 1; i <= hops; i++) {
     yield* hopTo(mix(x0, x, i / hops), mix(z0, z, i / hops));
     if (i < hops && Math.random() < 0.12) yield* over(0.3 + Math.random() * 0.5);   // stops to listen
@@ -210,7 +209,7 @@ function* turnTo(angle) {
   const from = rabbit.rotation.y, y = rabbit.position.y;
   yield* over(0.3, (t) => {
     rabbit.rotation.y = mix(from, angle, ease(t));
-    rabbit.position.y = y + 0.5 * t * (1 - t);
+    rabbit.position.y = y + 0.5 * STORY.size * t * (1 - t);
   });
 }
 
@@ -221,7 +220,7 @@ function held(eaten) {
   heldAt.set(0.36, -0.1, 0).applyMatrix4(head.matrixWorld);
   FORWARD.set(1, -0.12, 0).transformDirection(head.matrixWorld);
   heldTurn.setFromUnitVectors(UP, FORWARD);
-  heldAt.addScaledVector(FORWARD, (CARROT_LENGTH - eaten) * STORY.carrotSize);
+  heldAt.addScaledVector(FORWARD, (CARROT_LENGTH - eaten) * STORY.size);
 }
 
 let settling = null;                       // the heap of dirt sinking back down
@@ -234,10 +233,10 @@ function* story() {
 
     // The rabbit arrives from a random side
     const way = Math.random() < 0.5 ? 1 : -1, facing = way > 0 ? 0 : Math.PI;
-    rabbit.position.set(-way * (strip.halfWidth + 1.2), 0, spot.z);
+    rabbit.position.set(-way * (strip.halfWidth + 1.2 * STORY.size), 0, spot.z);
     rabbit.rotation.set(0, facing, 0);
     rabbit.visible = true;
-    yield* hopAlong(spot.x - way * 1.0 * STORY.rabbitSize, spot.z);
+    yield* hopAlong(spot.x - way * STORY.size, spot.z);
 
     // Sniffs, then tugs the carrot out of the ground
     yield* over(0.9, (t) => { bow = ease(Math.min(1, t * 2)); head.rotation.z = -0.35 * bow + Math.sin(t * 40) * 0.05; });
@@ -247,7 +246,7 @@ function* story() {
       bow = 1 - tug * 0.45;
       head.rotation.z = -0.35 + tug * 0.12;
       carrot.rotation.z = lean + way * tug * 0.12;
-      carrot.position.y = spot.y + (0.21 + tug * 0.07) * STORY.carrotSize;
+      carrot.position.y = spot.y + (0.21 + tug * 0.07) * STORY.size;
     });
     burst(spot, false, 9);
     const from = carrot.position.clone(), fromTurn = carrot.quaternion.clone();
@@ -259,7 +258,7 @@ function* story() {
       pose();
       held(0);
       carrot.position.lerpVectors(from, heldAt, sit);
-      carrot.position.y += Math.sin(Math.PI * t) * 0.45;
+      carrot.position.y += Math.sin(Math.PI * t) * 0.45 * STORY.size;
       carrot.quaternion.slerpQuaternions(fromTurn, heldTurn, sit);
     });
 
@@ -289,9 +288,9 @@ function* story() {
     // Hops off, sometimes back the way it came
     const leave = Math.random() < 0.5 ? way : -way;
     yield* turnTo(leave > 0 ? 0 : Math.PI);
-    settling = over(1.2, (t) => mound.scale.set(1, Math.max(0.01, 1 - ease(t)), 1));
+    settling = over(1.2, (t) => mound.scale.set(STORY.size, STORY.size * Math.max(0.01, 1 - ease(t)), STORY.size));
     settling.next();
-    yield* hopAlong(leave * (strip.halfWidth + 1.4), spot.z);
+    yield* hopAlong(leave * (strip.halfWidth + 1.4 * STORY.size), spot.z);
     rabbit.visible = false;
   }
 }
@@ -317,10 +316,10 @@ function advance(dt) {
   leaves.rotation.x = Math.sin(clock * 1.1 + 1) * 0.05;
   for (const c of crumbs) if (c.life > 0) {
     c.life -= dt;
-    c.speed.y -= 9 * dt;
+    c.speed.y -= 9 * STORY.size * dt;
     c.mesh.position.addScaledVector(c.speed, dt);
     c.mesh.rotation.x += dt * 9;
-    c.mesh.scale.setScalar(Math.max(0.01, Math.min(1, c.life * 2.5)));
+    c.mesh.scale.setScalar(STORY.size * Math.max(0.01, Math.min(1, c.life * 2.5)));
     if (c.life <= 0) c.mesh.visible = false;
   }
 }

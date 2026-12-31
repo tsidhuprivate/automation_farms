@@ -11,14 +11,16 @@ main {
 #ground { overflow: visible; }
 
 /* Four rounded squares: one row on wide windows, two rows on phones. They shrink to
-   fit the space between the header and the ground. */
+   fit the space between the header and the ground, leaving --headroom clear above the
+   ground for the rabbit. It is doubled because the tiles are centered. */
 .tiles {
   --columns: 4;
   --rows: 1;
   --gap: 20px;
+  --headroom: 9vh;
   --tile: min(200px,
     calc((100vw - 32px - (var(--columns) - 1) * var(--gap)) / var(--columns)),
-    calc((90vh - 124px - (var(--rows) - 1) * var(--gap)) / var(--rows)));
+    calc((90vh - 124px - 2 * var(--headroom) - (var(--rows) - 1) * var(--gap)) / var(--rows)));
   display: grid;
   grid-template-columns: repeat(var(--columns), var(--tile));
   gap: var(--gap);
