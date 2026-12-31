@@ -9,7 +9,7 @@ const BEE = {
   firstWait: [1, 4],     // seconds before the first one
   speed: [4.8, 8.4],     // how fast it crosses
   height: [2.4, 6.5],    // how high it flies
-  size: 0.72,
+  size: 0.36,
   bob: 0.44,             // how much it bobs up and down
   flapSpeed: 42,         // wing speed
   flapSize: 0.4,         // how far the wings swing, radians
