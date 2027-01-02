@@ -16,12 +16,48 @@ body {
   min-width: 0;
 }
 
-/* The typing area. It ends where the ground starts, or at the top of the on-screen
-   keyboard, whose height script.js puts in --keyboard. The page itself reaches 5svh
-   behind the ground, see .stage in swipe-home.css. */
-#writing {
+/* Three pages side by side, one in view at a time. Swiping scrolls from one to the next.
+   They reach behind the ground, see .stage in swipe-home.css. */
+.pages {
   flex: 1;
+  display: flex;
   min-height: 0;
+  overflow: auto hidden;
+  overscroll-behavior-x: none;       /* a trackpad swipe must not trigger browser history */
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.pages::-webkit-scrollbar { display: none; }
+.pages > * {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;          /* one swipe, one page */
+}
+
+/* Show which page is in view, and go to one when clicked */
+.dots {
+  display: flex;
+  justify-content: center;
+  margin-top: -12px;
+}
+.dots button {
+  width: 24px;
+  height: 24px;
+  padding: 8px;
+  border: 0;
+  background: #d4d4d4 content-box;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.dots [aria-current] { background-color: var(--accent); }
+
+#robot_beekeeper { height: 100%; }
+
+/* The typing area, on the right page. It ends where the ground starts, or at the top of the on-screen
+   keyboard, whose height script.js puts in --keyboard. */
+#writing {
   margin-bottom: max(5svh, calc(var(--keyboard, 0px) - 5svh));
 }
 #writing .cm-editor { height: 100%; outline: none; }

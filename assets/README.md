@@ -24,6 +24,14 @@ To show a logo, load its script and add an element whose id is the file name wit
 and add `<span id="gear-icon" role="img" aria-label="Gear icon"></span>`. It fills that
 element, so set a square size in CSS, with `display: inline-block`.
 
+## Robot beekeeper
+
+`robot_beekeeper.js` is a low-poly robot in a beekeeper's hat and veil, with bees flying
+around him. It is in the middle of the hivemind page. To show it, load its script and add
+`<div id="robot_beekeeper" role="img" aria-label="Robot beekeeper"></div>`. It fills that
+element, so set a size in CSS. Add `data-view="torso"` to see him from the belt up, facing
+straight ahead and rising from the bottom edge. Without it, the whole robot shows.
+
 ## Blank avatar
 
 `blank-avatar.html` is a low-poly mannequin, shown as a still, circular portrait of its
