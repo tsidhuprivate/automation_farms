@@ -108,6 +108,7 @@ const strip = {
   setTop(top) {
     camera.top = top;
     renderer.domElement.style.height = `${((top - VIEW_BOTTOM) / (VIEW_TOP - VIEW_BOTTOM)) * 100}%`;
+    fit();               // or the dirt would look stretched until the next redraw
   },
 };
 function draw() { renderer.render(scene, camera); }
@@ -159,7 +160,7 @@ function build(halfWidth) {
 }
 
 // The dirt doesn't move, so on its own it only redraws when the page changes size
-new ResizeObserver(() => {
+function fit() {
   const w = holder.clientWidth, h = holder.clientHeight, canvas = renderer.domElement;
   if (!w || !h) return;
   const halfWidth = strip.halfWidth = ((VIEW_TOP - VIEW_BOTTOM) / 2) * (w / h);
@@ -170,7 +171,8 @@ new ResizeObserver(() => {
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   strip.onResize();
   draw();
-}).observe(holder);
+}
+new ResizeObserver(fit).observe(holder);
 
 return strip;
 });

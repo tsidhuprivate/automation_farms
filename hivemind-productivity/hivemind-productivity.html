@@ -28,6 +28,8 @@
   <script src="../assets/bee-logo.js" defer></script>
   <script src="../assets/ground.js" defer></script>
   <script src="../assets/hivemind_ground.js" defer></script>
+  <script src="../assets/robot_beekeeper.js" defer></script>
+  <script src="pages.js" defer></script>
   <script src="script.js" type="module"></script>
 </head>
 <body class="hivemind">
@@ -39,7 +41,18 @@
         <button class="account-button" type="button" aria-label="Account"></button>
         <p class="subname">productivity</p>
       </header>
-      <main id="writing"></main>
+      <nav class="dots" aria-label="Pages">
+        <button type="button" aria-label="Left page"></button>
+        <button type="button" aria-label="Beekeeper"></button>
+        <button type="button" aria-label="Notes"></button>
+      </nav>
+      <main class="pages">
+        <section aria-label="Left page"></section>
+        <section aria-label="Beekeeper"><div id="robot_beekeeper" data-view="torso" role="img" aria-label="Robot beekeeper"></div></section>
+        <section id="writing" aria-label="Notes"></section>
+      </main>
+      <!-- Opens on the middle page. Here, so that the left one never shows first. -->
+      <script>{ const pages = document.querySelector('.pages'); pages.scrollLeft = pages.clientWidth; }</script>
     </div>
   </div>
   <div id="ground" aria-hidden="true"></div>

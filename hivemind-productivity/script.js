@@ -1,4 +1,4 @@
-// The hivemind page's typing area: plain text, with Markdown formatted as you type.
+// The typing area on hivemind's right page: plain text, with Markdown formatted as you type.
 // The Markdown symbols show only on the line you are typing on. Nothing is saved.
 import { EditorState } from '@codemirror/state';
 import { EditorView, ViewPlugin, Decoration, WidgetType, keymap } from '@codemirror/view';
@@ -73,8 +73,9 @@ const formatting = ViewPlugin.fromClass(class {
   }
 }, { decorations: (plugin) => plugin.decorations });
 
+const page = document.getElementById('writing');
 const view = new EditorView({
-  parent: document.getElementById('writing'),
+  parent: page,
   state: EditorState.create({ extensions: [
     markdown,
     formatting,
@@ -87,8 +88,12 @@ const view = new EditorView({
   ] }),
 });
 
-// With a mouse and keyboard you can type right away. On a phone, tap first.
-if (matchMedia('(hover: hover) and (pointer: fine)').matches) view.focus();
+// With a mouse and keyboard you can type as soon as this page comes into view. On a phone,
+// tap first. pages.js sends "arrive", and keeps the page inert while it is out of sight.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  page.addEventListener('arrive', () => view.focus());
+  if (!page.inert) view.focus();                         // got here before this script loaded
+}
 
 // An on-screen keyboard covers the bottom of the page. End the typing area above it, so
 // that the line you are typing on stays in sight.
