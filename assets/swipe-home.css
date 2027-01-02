@@ -1,4 +1,4 @@
-/* The four pages' layers, and peeling them away to go home. See swipe-home.js. */
+/* The four pages' layers, and the static that takes them home. See swipe-home.js. */
 
 /* Opening one of these pages slides it in from the right */
 ::view-transition-old(root), ::view-transition-new(root) {
@@ -26,22 +26,22 @@
   background: white;
 }
 
-/* The landing page, underneath everything. Hidden, so not drawing, until the page lifts. */
-.peel-home {
+/* The landing page, on top of this one and cut to the part that the static has cleared.
+   Hidden, so not drawing, until then. */
+.static-home, .static-noise {
   display: none;
   position: fixed;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  border: 0;
+  top: 0;
+  left: 0;
+  z-index: 2;
   pointer-events: none;
 }
-
-.peel-home.warming { display: block; opacity: 0; }
+.static-home { width: 100%; height: 100%; border: 0; background: white; }
+.static-home.warming { display: block; opacity: 0; }
+.static-noise { image-rendering: pixelated; }
 
 /* The drag starts here */
-.peel-corner {
+.static-corner {
   position: fixed;
   top: 0;
   left: 0;
@@ -54,34 +54,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.peel-flap, .peel-shape {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-}
-.peel-flap { display: none; z-index: 2; filter: drop-shadow(0 3px 12px rgb(0 0 0 / 0.32)); }
-
-/* Two strips that swipe-home.js lays along the fold: 1px wide, stretched to size. The
-   paper goes from the fold to the tip of the corner, the crease the other way. */
-.peel-paper, .peel-crease {
-  position: absolute;
-  top: -5000px;
-  left: 0;
-  width: 1px;
-  height: 10000px;
-  transform-origin: 0 50%;
-}
-.peel-paper { background: linear-gradient(90deg, #c4c4c4, #ececec 7%, #fff 16%, #f3f3f3 38%, #e4e4e4); }
-.peel-crease {
-  display: none;
-  position: fixed;
-  z-index: -1;
-  background: linear-gradient(90deg, rgb(0 0 0 / 0.2), transparent);
-  pointer-events: none;
-}
-
-.peeling :is(.peel-home, .peel-flap, .peel-crease) { display: block; }
-.peeling .peel-home { opacity: 1; }
-.peeling .peel-corner:active { cursor: grabbing; }
-.peeling :is(#ground, .logo) { view-transition-name: none !important; }   /* the page leaves in one piece */
-.peeling, .peeling * { user-select: none; -webkit-user-select: none; }
+.going-home :is(.static-home, .static-noise) { display: block; opacity: 1; }
+.going-home .static-corner:active { cursor: grabbing; }
+.going-home :is(#ground, .logo) { view-transition-name: none !important; }   /* the page leaves in one piece */
+.going-home, .going-home * { user-select: none; -webkit-user-select: none; }

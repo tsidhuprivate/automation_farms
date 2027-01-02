@@ -20,4 +20,5 @@ Nothing is saved, on purpose: the text is gone after leaving or reloading the pa
 `script.js` builds it with [CodeMirror](https://codemirror.net), loaded from the jsDelivr
 CDN. The exact versions are listed in `hivemind-productivity.html`. Update them together.
 
-Pressing in the top left corner and dragging peels the page away, back to the landing page.
+Pressing in the top left corner and dragging breaks the page up into TV static, which
+clears to the landing page.

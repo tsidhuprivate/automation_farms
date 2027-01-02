@@ -1,118 +1,125 @@
-// Peels the page away to go back to the landing page. Press in the top left corner and
-// drag: the corner of the page follows the finger or mouse like a sheet of paper, with the
-// real landing page underneath. Works on any page that has a .stage and a #ground.
+// Breaks the page up into TV static to go back to the landing page. Press in the top left
+// corner and drag: static spreads from the corner to the finger or mouse, and clears to
+// the real landing page behind it. Works on any page that has a #ground.
 (() => {
 
 const HOME = '../landing_page/landing_page.html';
-const PEEL = {
-  distance: 0.25,        // how far to drag before the page comes off, as a part of the window's shorter side
+const STATIC = {
+  distance: 0.25,        // how far to drag before the page goes, as a part of the window's shorter side
   flick: 0.4,            // or this speed, in pixels per millisecond
-  off: 600,              // how long the page takes to come off, milliseconds
-  back: 320,             // how long it takes to fall back
-  hint: 26,              // how far the corner lifts under a mouse, pixels
+  go: 750,               // how long the static takes to cross the page, milliseconds
+  back: 320,             // how long it takes to draw back
+  hint: 30,              // how far it reaches under a mouse, pixels
+  grain: 3,              // size of a speck, pixels
+  band: 0.3,             // how wide the static gets, as a part of the window's diagonal
+  flicker: 40,           // time between two pictures of static, milliseconds
 };
 
 const root = document.documentElement;
-const layers = [document.querySelector('.stage'), document.getElementById('ground')];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const hovers = matchMedia('(hover: hover)');
-const add = (className, parent = document.body, tag = 'div') => {
+const add = (tag, className) => {
   const element = document.createElement(tag);
   element.className = className;
   element.setAttribute('aria-hidden', 'true');
-  parent.append(element);
+  document.body.append(element);
   return element;
 };
-const crease = add('peel-crease');                       // shadow on the landing page along the fold
-const flap = add('peel-flap');                           // the back of the page
-const paper = add('peel-paper', add('peel-shape', flap));
-const corner = add('peel-corner');                       // where the drag starts
 
-// The landing page underneath. It loads once this page is done, and then only draws while
-// it is in sight, so it does not slow this page down.
+// The landing page. It loads once this page is done, and then only draws while it is in
+// sight, so it does not slow this page down.
 let home = null;
 function loadHome() {
   if (home) return;
   home = document.createElement('iframe');
-  home.className = 'peel-home';
+  home.className = 'static-home';
   home.src = HOME;
   home.tabIndex = -1;
   home.inert = true;
   home.setAttribute('aria-hidden', 'true');
-  // Draws unseen for a moment, so that the first peel does not stutter while it sets up
+  // Draws unseen for a moment, so that the first drag does not stutter while it sets up
   home.classList.add('warming');
   home.addEventListener('load', () => setTimeout(() => home.classList.remove('warming'), 2500));
-  document.body.prepend(home);
+  noise.before(home);
 }
+const noise = add('canvas', 'static-noise');
+const corner = add('div', 'static-corner');              // where the drag starts
 const whenIdle = window.requestIdleCallback ?? ((run) => setTimeout(run, 300));
 if (document.readyState === 'complete') whenIdle(loadHome);
 else addEventListener('load', () => whenIdle(loadHome));
 
 // --- Drawing ---
 
-let tip = [0, 0];        // where the page's top left corner is now
-let frame = 0;
-let leaving = false;
-
-// The part of a shape on one side of the line where x * nx + y * ny = d
-function cut(points, [nx, ny], d, side) {
-  const result = [], depth = ([x, y]) => (x * nx + y * ny - d) * side;
-  points.forEach((a, i) => {
-    const b = points[(i + 1) % points.length], p = depth(a), q = depth(b);
-    if (p >= 0) result.push(a);
-    if (p * q < 0) result.push([a[0] + ((b[0] - a[0]) * p) / (p - q), a[1] + ((b[1] - a[1]) * p) / (p - q)]);
-  });
-  return result;
+const pen = noise.getContext('2d');
+let picture = null, specks = null, away = null, grain = STATIC.grain, diagonal = 0;
+function measure() {
+  const w = root.clientWidth, h = window.innerHeight;
+  diagonal = Math.hypot(w, h);
+  grain = Math.max(STATIC.grain, Math.sqrt((w * h) / 200000));       // bigger specks on huge screens, to stay quick
+  const across = Math.ceil(w / grain), down = Math.ceil(h / grain);
+  noise.width = across;
+  noise.height = down;
+  noise.style.width = `${across * grain}px`;
+  noise.style.height = `${down * grain}px`;
+  picture = pen.createImageData(across, down);
+  specks = new Uint32Array(picture.data.buffer);
+  away = new Float32Array(across * down);                            // how far each speck is from the corner
+  for (let i = 0; i < away.length; i++) away[i] = Math.hypot(i % across, Math.floor(i / across)) * grain;
 }
-const shape = (points, left = 0, top = 0) => (points.length < 3 ? 'polygon(0 0, 0 0, 0 0)'
-  : `polygon(${points.map(([x, y]) => `${(x - left).toFixed(1)}px ${(y - top).toFixed(1)}px`).join(', ')})`);
 
-function draw() {
-  const length = Math.hypot(...tip), peeling = length > 1;
-  root.classList.toggle('peeling', peeling);
-  if (!peeling) { for (const layer of layers) layer.style.clipPath = ''; return; }
-
-  // Folding the corner over to `tip` puts the fold halfway, at a right angle to the drag
-  const n = [tip[0] / length, tip[1] / length], d = length / 2;
-  const w = root.clientWidth, h = window.innerHeight, page = [[0, 0], [w, 0], [w, h], [0, h]];
-  const rest = cut(page, n, d, 1);
-  for (const layer of layers) {
-    const box = layer.getBoundingClientRect();
-    layer.style.clipPath = shape(rest, box.left, box.top);
+// Static is solid around `reach` and thins out to both sides. Inside it is the landing
+// page, outside it is this page. The edge between the two hides under the solid part.
+let reach = 0, drawn = 0;
+const widest = () => diagonal * STATIC.band;
+function draw(now, force) {
+  const on = reach > 1;
+  if (on && !root.classList.contains('going-home')) { measure(); force = true; }
+  root.classList.toggle('going-home', on);
+  if (!on) return;
+  const band = Math.min(reach * 0.7, widest());
+  if (home) home.style.clipPath = `circle(${reach.toFixed(1)}px at 0 0)`;
+  if (!force && now - drawn < STATIC.flicker) return;
+  drawn = now;
+  for (let i = 0; i < specks.length; i++) {
+    const off = Math.abs(away[i] - reach) / band;
+    if (off > 1 || Math.random() < (off - 0.35) / 0.65) { specks[i] = 0; continue; }
+    const grey = (Math.random() * 256) | 0;
+    specks[i] = 0xff000000 | (grey << 16) | (grey << 8) | grey;
   }
-  // The folded part is the mirror image of the part that came off
-  flap.firstChild.style.clipPath = shape(cut(page, n, d, -1).map(([x, y]) => {
-    const over = 2 * (d - x * n[0] - y * n[1]);
-    return [x + over * n[0], y + over * n[1]];
-  }));
-  const along = `translate(${n[0] * d}px, ${n[1] * d}px) rotate(${Math.atan2(n[1], n[0])}rad)`;
-  paper.style.transform = `${along} scaleX(${d})`;
-  crease.style.transform = `${along} scaleX(${-Math.min(d, 40)})`;
+  pen.putImageData(picture, 0, 0);
 }
 
-// Moves the corner to a point, then calls `done`
-function glide([x, y], time, ease, done) {
-  cancelAnimationFrame(frame);
-  const from = tip, start = performance.now();
-  const step = (now) => {
-    const t = calm.matches ? 1 : Math.min(Math.max(now - start, 0) / time, 1), e = ease(t);
-    tip = [from[0] + (x - from[0]) * e, from[1] + (y - from[1]) * e];
-    draw();
-    if (t < 1) frame = requestAnimationFrame(step);
-    else done?.();
-  };
-  frame = requestAnimationFrame(step);
+// One loop runs for as long as there is static on the page. `move` sets the reach.
+let frame = 0, move = null;
+function run(next) {
+  move = next;
+  if (!frame) frame = requestAnimationFrame(tick);
+}
+function tick(now) {
+  frame = 0;
+  const before = reach;
+  move?.(now);
+  // With reduced motion the static does not flicker, it only follows the drag
+  if (!calm.matches || reach !== before) draw(now, calm.matches);
+  if (reach > 1 || move) frame = requestAnimationFrame(tick);
+}
+function glide(to, time, ease, done) {
+  const from = reach, start = performance.now();
+  run((now) => {
+    const t = calm.matches ? 1 : Math.min(Math.max(now - start, 0) / time, 1);
+    reach = from + (to - from) * ease(t);
+    if (t === 1) { move = null; done?.(); }
+  });
 }
 const easeOut = (t) => 1 - (1 - t) ** 3;
-const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
-const fallBack = () => glide([0, 0], PEEL.back, easeOut);
+const easeIn = (t) => t ** 1.5;
+const drawBack = () => glide(0, STATIC.back, easeOut);
 
-function comeOff() {
+let leaving = false;
+function goHome() {
   leaving = true;
-  const length = Math.hypot(...tip) || 1, n = [tip[0] / length, tip[1] / length];
-  const far = 2 * (root.clientWidth * n[0] + window.innerHeight * n[1]) + 80;      // the fold has passed the far corner
-  glide([n[0] * far, n[1] * far], PEEL.off, easeInOut, () => {
-    try { sessionStorage.setItem('peeled-home', '1'); } catch { /* storage is off: the pages just swap */ }
+  glide(diagonal + widest(), STATIC.go, easeIn, () => {
+    try { sessionStorage.setItem('went-home', '1'); } catch { /* storage is off: the pages just swap */ }
     location.assign(HOME);
   });
 }
@@ -120,28 +127,18 @@ function comeOff() {
 // --- Dragging ---
 
 let press = null;
-// The corner sticks to the finger. The fold is never quite level or upright.
-function follow() {
-  cancelAnimationFrame(frame);
-  let last = performance.now();
-  const step = (now) => {
-    if (!press) return;
-    const x = Math.max(press.x, 0), y = Math.max(press.y, 0), goal = [Math.max(x, y / 4), Math.max(y, x / 4)];
-    const e = 1 - Math.exp(-Math.max(now - last, 0) / 30);
-    last = now;
-    tip = [tip[0] + (goal[0] - tip[0]) * e, tip[1] + (goal[1] - tip[1]) * e];
-    draw();
-    frame = requestAnimationFrame(step);
-  };
-  frame = requestAnimationFrame(step);
-}
 corner.addEventListener('pointerdown', (e) => {
   if (leaving || press || !e.isPrimary || e.button !== 0) return;
   e.preventDefault();
   loadHome();
   corner.setPointerCapture(e.pointerId);
   press = { id: e.pointerId, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, time: e.timeStamp, speed: 0 };
-  follow();
+  let last = performance.now();
+  run((now) => {                                                     // the static keeps up with the finger
+    const goal = Math.hypot(Math.max(press.x, 0), Math.max(press.y, 0));
+    reach += (goal - reach) * (1 - Math.exp(-Math.max(now - last, 0) / 30));
+    last = now;
+  });
 });
 corner.addEventListener('pointermove', (e) => {
   if (e.pointerId !== press?.id) return;
@@ -154,30 +151,29 @@ function lift(e) {
   const { startX, startY, x, y, time, speed } = press;
   press = null;
   const pulled = Math.hypot(Math.max(x - startX, 0), Math.max(y - startY, 0));
-  const flicked = speed > PEEL.flick && pulled > 20 && e.timeStamp - time < 80;
-  const far = pulled > Math.min(root.clientWidth, window.innerHeight) * PEEL.distance && speed > -PEEL.flick;
-  if (e.type === 'pointerup' && (far || flicked)) comeOff(); else fallBack();
+  const flicked = speed > STATIC.flick && pulled > 20 && e.timeStamp - time < 80;
+  const far = pulled > Math.min(root.clientWidth, window.innerHeight) * STATIC.distance && speed > -STATIC.flick;
+  if (e.type === 'pointerup' && (far || flicked)) goHome(); else drawBack();
 }
 corner.addEventListener('pointerup', lift);
 corner.addEventListener('pointercancel', lift);
 // Keeps the iPhone's own back swipe and text selection out of the way
 corner.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 
-// Under a mouse, the corner lifts a little
+// Under a mouse, the corner crackles a little
 corner.addEventListener('pointerenter', (e) => {
-  if (hovers.matches && e.pointerType === 'mouse' && !press && !leaving && !e.buttons) glide([PEEL.hint, PEEL.hint], PEEL.back, easeOut);
+  if (hovers.matches && e.pointerType === 'mouse' && !press && !leaving && !e.buttons) glide(STATIC.hint, STATIC.back, easeOut);
 });
-corner.addEventListener('pointerleave', () => { if (!press && !leaving) fallBack(); });
+corner.addEventListener('pointerleave', () => { if (!press && !leaving) drawBack(); });
 
-addEventListener('resize', () => { if (!leaving) draw(); });
+addEventListener('resize', () => { if (reach > 1) { measure(); draw(performance.now(), true); } });
 // The browser's back button can bring this page back exactly as it was left
 addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
-  cancelAnimationFrame(frame);
-  press = null;
+  press = move = null;
   leaving = false;
-  tip = [0, 0];
-  draw();
+  reach = 0;
+  draw(0);
 });
 
 })();

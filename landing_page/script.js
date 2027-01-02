@@ -1,10 +1,10 @@
-// Runs before the page is drawn. When one of the four pages was peeled away to get here
+// Runs before the page is drawn. When one of the four pages broke up into static to get here
 // (see ../assets/swipe-home.js), style.css swaps this page in without an animation.
 try {
-  if (window === top && sessionStorage.getItem('peeled-home')) {   // not in the copy under a page
-    sessionStorage.removeItem('peeled-home');
-    document.documentElement.classList.add('peeled-home');
-    addEventListener('load', () => setTimeout(() => document.documentElement.classList.remove('peeled-home'), 1500));
+  if (window === top && sessionStorage.getItem('went-home')) {   // not in the copy inside a page
+    sessionStorage.removeItem('went-home');
+    document.documentElement.classList.add('went-home');
+    addEventListener('load', () => setTimeout(() => document.documentElement.classList.remove('went-home'), 1500));
   }
 } catch { /* storage is off: no special swap */ }
 

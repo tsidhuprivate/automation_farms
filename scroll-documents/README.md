@@ -7,4 +7,5 @@ The documents page.
 - **Logo:** scroll, drawn by `assets/scroll-logo.js`
 - **Accent color:** blue, `#2f6fe4`, set as `--accent` for `.scroll` in `assets/page.css`
 
-Pressing in the top left corner and dragging peels the page away, back to the landing page.
+Pressing in the top left corner and dragging breaks the page up into TV static, which
+clears to the landing page.

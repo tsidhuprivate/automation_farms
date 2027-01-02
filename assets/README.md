@@ -41,4 +41,4 @@ over `blank-avatar.png`. Set `portrait` to `false` in the file to see the whole 
 | `landing_ground.js` | Landing page only. Adds a carrot that grows in the dirt and a rabbit that comes to eat it. Needs `ground.js`, which draws the dirt |
 | `hivemind_ground.js` | hivemind page only. Adds a bee that flies across above the dirt now and then. Needs `ground.js`, and `bee-logo.js` for the bee |
 | `page.css` | Styles the header, name, subname, logos, account circle and ground on all five pages |
-| `swipe-home.js`, `swipe-home.css` | Dragging from the top left corner of one of the four pages peels it away, back to the landing page. The landing page underneath is a real one, in an iframe |
+| `swipe-home.js`, `swipe-home.css` | Dragging from the top left corner of one of the four pages breaks it up into TV static, which clears to the landing page. That landing page is a real one, in an iframe |
