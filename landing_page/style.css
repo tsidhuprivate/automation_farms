@@ -57,24 +57,14 @@ main {
 .tile:active, .tile.opening { border-color: var(--accent); }
 .tile:active .subname, .tile.opening .subname { color: var(--accent); }
 
-/* The browser's back button slides this page in from the left */
-:root:not(.went-home)::view-transition-old(root),
-:root:not(.went-home)::view-transition-new(root) {
+/* The browser's back button slides this page in from the left. The drag from the corner of
+   the four pages just opens it, see ../assets/swipe-home.js. */
+::view-transition-old(root),
+::view-transition-new(root) {
   animation: 0.45s cubic-bezier(0.3, 0.9, 0.3, 1) both;
   mix-blend-mode: normal;
 }
-:root:not(.went-home)::view-transition-old(root) { animation-name: leave-right; }
-:root:not(.went-home)::view-transition-new(root) { animation-name: enter-left; }
+::view-transition-old(root) { animation-name: leave-right; }
+::view-transition-new(root) { animation-name: enter-left; }
 @keyframes leave-right { to { transform: translateX(100%); } }
 @keyframes enter-left { from { transform: translateX(-100%); } }
-
-/* After a page broke up into static, this page is already in sight. The old picture of it stays
-   on top until the logos and the ground have been drawn again. */
-.went-home :is(#ground, .logo) { view-transition-name: none !important; }
-.went-home::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-.went-home::view-transition-old(root) {
-  z-index: 1;
-  animation: uncover 0.25s 0.35s both;
-  mix-blend-mode: normal;
-}
-@keyframes uncover { to { opacity: 0; } }
