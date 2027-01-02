@@ -1,5 +1,6 @@
-/* Layers for the swipe back to the landing page. See swipe-home.js. */
-/* The landing page is on the left, so opening one of these pages slides it in from the right */
+/* The four pages' layers, and the corner that leads home. See swipe-home.js. */
+
+/* Opening one of these pages slides it in from the right */
 ::view-transition-old(root), ::view-transition-new(root) {
   animation: 0.45s cubic-bezier(0.3, 0.9, 0.3, 1) both;
   mix-blend-mode: normal;
@@ -9,9 +10,7 @@
 @keyframes leave-left { to { transform: translateX(-100%); } }
 @keyframes enter-right { from { transform: translateX(100%); } }
 
-html { overscroll-behavior-x: none; }        /* a trackpad swipe must not trigger browser history */
-
-/* Reaches a little behind the ground, so the page slides away behind the dirt */
+/* Reaches a little behind the ground, which has a ragged top edge */
 .stage {
   position: relative;
   flex: 1;
@@ -20,7 +19,6 @@ html { overscroll-behavior-x: none; }        /* a trackpad swipe must not trigge
   margin-bottom: -5svh;
   overflow: hidden;
   overflow: clip;
-  touch-action: pan-y pinch-zoom;
 }
 
 .sheet {
@@ -28,14 +26,16 @@ html { overscroll-behavior-x: none; }        /* a trackpad swipe must not trigge
   background: white;
 }
 
-/* The landing page header, waiting to the left */
-.home {
-  position: absolute;
-  inset: 0 0 auto;
-  transform: translateX(-100%);
+/* The drag starts here */
+.home-corner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 88px;
+  height: 88px;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
-
-.swiping .sheet .logo { view-transition-name: none !important; }   /* leaves with its page */
-.swiping .stage { cursor: grabbing; }
-.swiping .sheet { box-shadow: 0 0 32px rgb(0 0 0 / 0.16); will-change: transform; }
-.swiping, .swiping * { user-select: none; -webkit-user-select: none; }

@@ -12,8 +12,8 @@ smaller subname in its accent color underneath. The hivemind page is a place to 
 Markdown formatting and no saving. The other three are otherwise empty.
 `assets/README.md` lists each page's logo and accent color, and each page has its own README.
 
-The landing page sits to the left of the four pages: swiping or dragging from left to
-right on any of them returns to it, with an animation. There is deliberately no text that explains this.
+Pressing in the top left corner of any of the four pages and dragging returns to
+the landing page, without an animation. There is deliberately no text that explains this.
 
 A circle in the top right corner shows a mannequin's face (`assets/blank-avatar.html`). It
 will open account management, but does nothing yet. A strip of dirt runs along the bottom of the window. On
@@ -51,7 +51,7 @@ automation_farms/
 ├── landing_page/
 │   ├── landing_page.html   page content
 │   ├── style.css           the tiles
-│   └── script.js           plays the tiles' entrance after a swipe home
+│   └── script.js           shows a tile's accent color, then opens its page
 ├── hivemind-productivity/  bee page. Each of these four has an html, css and js file and a README
 ├── cipher-code/            computer page
 ├── scroll-documents/       scroll page

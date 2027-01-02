@@ -20,5 +20,4 @@ Nothing is saved, on purpose: the text is gone after leaving or reloading the pa
 `script.js` builds it with [CodeMirror](https://codemirror.net), loaded from the jsDelivr
 CDN. The exact versions are listed in `hivemind-productivity.html`. Update them together.
 
-Swiping or dragging from left to right returns to the landing page. With a mouse, start the
-drag on the header or the ground, because dragging over the typing area selects text.
+Pressing in the top left corner and dragging returns to the landing page.

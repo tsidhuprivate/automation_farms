@@ -82,7 +82,7 @@ const view = new EditorView({
     keymap.of([...defaultKeymap, ...historyKeymap]),
     EditorView.lineWrapping,
     EditorView.contentAttributes.of({
-      'aria-label': 'Notes', 'data-typing': '', spellcheck: 'true', autocorrect: 'on', autocapitalize: 'sentences',
+      'aria-label': 'Notes', spellcheck: 'true', autocorrect: 'on', autocapitalize: 'sentences',
     }),
   ] }),
 });

@@ -27,13 +27,11 @@ body {
 #writing .cm-editor { height: 100%; outline: none; }
 #writing .cm-scroller {
   font: 1.125rem/1.5 Helvetica, Arial, sans-serif;      /* under 16px, iPhones zoom in on tap */
-  touch-action: pan-y pinch-zoom;                       /* sideways is the swipe home */
 }
 #writing .cm-content {
   /* Lines stay a readable length, but the whole width can be clicked */
   padding: 8px max(16px, calc((100% - 42rem) / 2)) 24px;
   caret-color: var(--accent);
-  touch-action: pan-y pinch-zoom;
 }
 #writing .cm-line { padding: 0; }
 

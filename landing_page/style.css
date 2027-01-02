@@ -57,28 +57,14 @@ main {
 .tile:active, .tile.opening { border-color: var(--accent); }
 .tile:active .subname, .tile.opening .subname { color: var(--accent); }
 
-/* The landing page is to the left of the other pages, so it slides in from the left.
-   After a swipe the page has already moved away, so it only fades. */
-:root:not(.swiped-home)::view-transition-old(root),
-:root:not(.swiped-home)::view-transition-new(root) {
+/* The browser's back button slides this page in from the left. The drag from the corner of
+   the four pages just opens it, see ../assets/swipe-home.js. */
+::view-transition-old(root),
+::view-transition-new(root) {
   animation: 0.45s cubic-bezier(0.3, 0.9, 0.3, 1) both;
   mix-blend-mode: normal;
 }
-:root:not(.swiped-home)::view-transition-old(root) { animation-name: leave-right; }
-:root:not(.swiped-home)::view-transition-new(root) { animation-name: enter-left; }
+::view-transition-old(root) { animation-name: leave-right; }
+::view-transition-new(root) { animation-name: enter-left; }
 @keyframes leave-right { to { transform: translateX(100%); } }
 @keyframes enter-left { from { transform: translateX(-100%); } }
-
-/* After a swipe home, the tiles slide in from the left, one after another */
-@media (prefers-reduced-motion: no-preference) {
-  .swiped-home main { overflow: clip; overflow-clip-margin: 40px; }
-  .swiped-home .tile { animation: slide-in 0.75s cubic-bezier(0.2, 1.25, 0.4, 1) backwards; }
-  .swiped-home .tile .logo { view-transition-name: none !important; }   /* stays in its tile */
-  .tile:nth-child(3) { animation-delay: 0.07s; }
-  .tile:nth-child(2) { animation-delay: 0.14s; }
-  .tile:nth-child(1) { animation-delay: 0.21s; }
-}
-
-@keyframes slide-in {
-  from { transform: translateX(-100vw); }
-}
